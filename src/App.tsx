@@ -58,6 +58,9 @@ const AdminRegistrationsPage = lazy(() =>
     default: m.AdminRegistrationsPage,
   }))
 );
+const AdminHomepagePage = lazy(() =>
+  import('@/src/pages/admin/AdminHomepagePage').then((m) => ({ default: m.AdminHomepagePage }))
+);
 const AdminSettingsPage = lazy(() =>
   import('@/src/pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage }))
 );
@@ -116,6 +119,7 @@ export default function App() {
                   <Route path="keanggotaan" element={<AdminMembershipsPage />} />
                   <Route path="pengumuman" element={<AdminAnnouncementsPage />} />
                   <Route path="pengguna" element={<AdminUsersPage />} />
+                  <Route path="beranda" element={<AdminHomepagePage />} />
                   <Route path="pengaturan" element={<AdminSettingsPage />} />
                 </Route>
 

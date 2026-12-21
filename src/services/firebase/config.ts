@@ -112,6 +112,7 @@ export const activeDataSource: DataSourceMode =
 export const FIRESTORE_COLLECTIONS = {
   users: 'users',
   registrationRequests: 'registrationRequests',
+  siteContent: 'siteContent',
   articles: 'articles',
   events: 'events',
   eventRegistrations: 'eventRegistrations',
@@ -140,6 +141,7 @@ export const STORAGE_PATHS = {
   gallery: 'gallery',
   albums: 'albums',
   members: 'members',
+  homepage: 'homepage',
 } as const;
 
 export function getFirebaseStatusSummary(): {

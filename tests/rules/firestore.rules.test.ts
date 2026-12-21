@@ -144,3 +144,39 @@ describe('akun nonaktif & data lama', () => {
     await assertSucceeds(getDocs(collection(as('LegacyAdm'), 'users')));
   });
 });
+
+describe('siteContent/homepage (isi Beranda)', () => {
+  const homepage = () => ({
+    heroDescription: 'Deskripsi utama yang cukup panjang.',
+    heroImage: 'https://lh3.googleusercontent.com/d/abcdefghij123',
+    heroImageAlt: 'Foto kegiatan',
+    heroCaption: '',
+    introTitle: 'Tentang kami',
+    introParagraph1: 'Paragraf pertama yang cukup.',
+    introParagraph2: 'Paragraf kedua yang cukup.',
+    valuesTitle: 'Nilai kami',
+    valuesNote: '',
+    values: [1, 2, 3, 4].map((n) => ({ title: `Nilai ${n}`, description: `Deskripsi nilai ${n}` })),
+    ctaTitle: 'Ayo gabung',
+    ctaText: 'Teks ajakan yang cukup panjang.',
+    updatedAt: NOW,
+  });
+  it('siapa pun (termasuk tamu) boleh membaca', async () => {
+    await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), 'siteContent/homepage')));
+  });
+  it('hanya Super Admin yang boleh menyimpan', async () => {
+    await assertSucceeds(setDoc(doc(as('SuperA'), 'siteContent/homepage'), homepage()));
+    await assertFails(setDoc(doc(as('AdminB'), 'siteContent/homepage'), homepage()));
+    await assertFails(setDoc(doc(as('EditorC'), 'siteContent/homepage'), homepage()));
+    await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), 'siteContent/homepage'), homepage()));
+  });
+  it('skema ketat: field asing, jumlah nilai salah, atau URL tidak aman ditolak', async () => {
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/homepage'), { ...homepage(), script: '<x>' }));
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/homepage'), { ...homepage(), values: homepage().values.slice(0, 3) }));
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/homepage'), { ...homepage(), heroImage: 'javascript:alert(1)' }));
+  });
+  it('dokumen lain di siteContent tidak boleh dibuat', async () => {
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/lain'), homepage()));
+  });
+});
+

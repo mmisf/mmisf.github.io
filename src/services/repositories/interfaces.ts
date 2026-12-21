@@ -8,6 +8,7 @@ import type {
   Event,
   EventRegistration,
   GalleryItem,
+  HomepageContent,
   MembershipApplication,
   OrganizationMember,
   OrganizationPeriod,
@@ -127,6 +128,12 @@ export interface IContactRepository {
   submit(input: Omit<ContactMessage, 'id' | 'createdAt'>): Promise<ContactMessage>;
 }
 
+export interface ISiteContentRepository {
+  /** null bila Super Admin belum pernah menyimpan (Beranda memakai isi bawaan). */
+  getHomepage(): Promise<Partial<HomepageContent> | null>;
+  saveHomepage(content: Omit<HomepageContent, 'updatedAt'>): Promise<HomepageContent>;
+}
+
 export interface ISettingsRepository {
   get(): Promise<SiteSettings>;
   update(patch: Partial<SiteSettings>): Promise<SiteSettings>;
@@ -148,5 +155,6 @@ export interface IRepositoryBundle {
   users: IUserRepository;
   contacts: IContactRepository;
   settings: ISettingsRepository;
+  siteContent: ISiteContentRepository;
   auditLogs: IAuditLogRepository;
 }

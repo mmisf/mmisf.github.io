@@ -21,33 +21,6 @@ import { SITE_CONFIG } from '@/src/config/site';
 import { useDataStore } from '@/src/hooks/useDataStore';
 import { isUpcomingEvent } from '@/src/utils/format';
 
-const VALUES = [
-  {
-    number: '01',
-    title: 'Ukhuwah & Kebersamaan',
-    description:
-      'Merawat persaudaraan yang hangat, inklusif, dan saling menguatkan antar generasi muda dan warga sekitar.',
-  },
-  {
-    number: '02',
-    title: 'Ilmu & Literasi',
-    description:
-      'Mendorong budaya belajar sepanjang hayat, kajian yang berimbang, serta ruang diskusi yang sehat.',
-  },
-  {
-    number: '03',
-    title: 'Kepedulian Sosial',
-    description:
-      'Menghadirkan manfaat nyata melalui kerja sama, gotong royong, dan kepekaan terhadap kebutuhan lingkungan.',
-  },
-  {
-    number: '04',
-    title: 'Amanah & Kolaborasi',
-    description:
-      'Menjalankan peran organisasi secara bertanggung jawab, terbuka, dan bersinergi dengan masyarakat.',
-  },
-];
-
 function ProgramIcon({ iconKey }: { iconKey: string }) {
   const cls = 'text-[#174D38]';
   switch (iconKey) {
@@ -71,8 +44,9 @@ function ProgramIcon({ iconKey }: { iconKey: string }) {
 }
 
 export function HomePage() {
-  const { articles, events, programs, galleryItems, announcements, albums, loading } =
+  const { articles, events, programs, galleryItems, announcements, albums, loading, homepageContent } =
     useDataStore();
+  const content = homepageContent;
 
   const publishedArticles = articles.filter((a) => a.status === 'published');
   const latestArticles = publishedArticles.slice(0, 3);
@@ -99,7 +73,7 @@ export function HomePage() {
               </h1>
               <div className="w-16 h-[2px] bg-[#D5B778] mt-6 mb-5" aria-hidden="true" />
               <p className="text-base sm:text-[17px] text-[#565B56] leading-[1.7] max-w-xl">
-                {SITE_CONFIG.heroDescription}
+                {content.heroDescription}
               </p>
 
               <div className="mt-9 flex flex-wrap items-center gap-3.5">
@@ -123,16 +97,18 @@ export function HomePage() {
               <div className="relative rounded-xl overflow-hidden border border-[#CEC4AF] aspect-[16/11] lg:aspect-auto lg:h-full lg:min-h-[460px] bg-[#EBE5D8] shadow-[0_20px_48px_-28px_rgba(16,54,41,0.35)]">
                 <div className="absolute inset-x-0 top-0 h-[3px] bg-[#D5B778] z-10" aria-hidden="true" />
                 <ImageWithFallback
-                  src={SITE_CONFIG.assets.heroCommunity}
-                  alt="Suasana kebersamaan pemuda Islam di halaman masjid"
+                  src={content.heroImage}
+                  alt={content.heroImageAlt}
                   loading="eager"
                   className="w-full h-full"
                 />
-                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#103629]/85 via-[#103629]/35 to-transparent flex items-end justify-between gap-4 p-5 sm:p-6">
-                  <p className="text-xs sm:text-[13px] font-medium text-[#F5F1E8]">
-                    Ilustrasi kebersamaan pemuda — {SITE_CONFIG.locationShort}
-                  </p>
-                </div>
+                {content.heroCaption.trim() && (
+                  <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#103629]/85 via-[#103629]/35 to-transparent flex items-end justify-between gap-4 p-5 sm:p-6">
+                    <p className="text-xs sm:text-[13px] font-medium text-[#F5F1E8]">
+                      {content.heroCaption}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -180,20 +156,12 @@ export function HomePage() {
             <div className="lg:col-span-5 space-y-4">
               <p className="section-kicker">Tentang Organisasi</p>
               <h2 className="text-3xl sm:text-[2.35rem] font-bold text-[#103629] leading-[1.16]">
-                Ruang tumbuh generasi muda di tengah masyarakat
+                {content.introTitle}
               </h2>
             </div>
             <div className="lg:col-span-7 space-y-5 text-[15px] sm:text-base text-[#565B56] leading-[1.75] max-w-2xl">
-              <p>
-                {SITE_CONFIG.name} merupakan organisasi kepemudaan Islam yang berbasis di{' '}
-                {SITE_CONFIG.locationFull}. Platform ini hadir sebagai pusat informasi, publikasi
-                kegiatan, dokumentasi visual, serta ruang partisipasi warga.
-              </p>
-              <p>
-                Bidang gerak organisasi mencakup pembinaan keagamaan, edukasi, pelayanan sosial,
-                pengembangan kapasitas pemuda, kreativitas, olahraga, dan kolaborasi lintas
-                komunitas.
-              </p>
+              <p className="whitespace-pre-line">{content.introParagraph1}</p>
+              <p className="whitespace-pre-line">{content.introParagraph2}</p>
               <div className="pt-2 flex flex-wrap gap-x-8 gap-y-3 text-sm font-semibold">
                 <Link to="/tentang" className="editorial-link text-[#174D38]">
                   <span>Profil & sejarah organisasi</span>
@@ -219,25 +187,24 @@ export function HomePage() {
             <div className="space-y-3">
               <p className="section-kicker">Nilai-Nilai Utama</p>
               <h2 className="text-3xl sm:text-4xl font-bold text-[#103629]">
-                Fondasi gerak bersama
+                {content.valuesTitle}
               </h2>
             </div>
-            <p className="text-sm text-[#565B56] max-w-md leading-relaxed">
-              Nilai kerja contoh yang dapat disesuaikan dengan Anggaran Dasar dan hasil musyawarah
-              resmi organisasi.
-            </p>
+            {content.valuesNote.trim() && (
+              <p className="text-sm text-[#565B56] max-w-md leading-relaxed">{content.valuesNote}</p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border-t border-[#CEC4AF]">
-            {VALUES.map((val, idx) => (
+            {content.values.map((val, idx) => (
               <div
-                key={val.number}
+                key={idx}
                 className={`py-8 lg:px-7 border-b border-[#CEC4AF] lg:border-b-0 ${
                   idx !== 0 ? 'lg:border-l lg:border-[#CEC4AF]' : 'lg:pl-0'
-                } ${idx === VALUES.length - 1 ? 'lg:pr-0' : ''}`}
+                } ${idx === content.values.length - 1 ? 'lg:pr-0' : ''}`}
               >
                 <span className="text-sm font-bold text-[#987838] tabular-nums tracking-[0.04em]">
-                  {val.number}
+                  {String(idx + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-4 text-[19px] font-bold text-[#103629] leading-snug">
                   {val.title}
@@ -436,13 +403,12 @@ export function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-4">
               <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-white leading-[1.15]">
-                Mari mengambil peran dalam kebaikan bersama
+                {content.ctaTitle}
               </h2>
             </div>
             <div className="lg:col-span-5 space-y-6">
               <p className="text-[15px] sm:text-base text-[#F5F1E8]/82 leading-[1.7]">
-                Setiap gagasan, tenaga, dan waktu yang diluangkan akan memberi arti bagi lingkungan.
-                Ajukan minat bergabung atau hubungi pengurus untuk menjalin kolaborasi.
+                {content.ctaText}
               </p>
               <div className="flex flex-wrap items-center gap-3.5">
                 <Link

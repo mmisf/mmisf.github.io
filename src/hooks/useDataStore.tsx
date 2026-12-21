@@ -15,6 +15,7 @@ import type {
   Event,
   EventRegistration,
   GalleryItem,
+  HomepageContent,
   MembershipApplication,
   OrganizationMember,
   OrganizationPeriod,
@@ -27,6 +28,7 @@ import type {
   UserRole,
   UserStatus,
 } from '@/src/types/models';
+import { HOMEPAGE_DOC_ID, mergeHomepageContent } from '@/src/config/homepage';
 import { isUpcomingEvent } from '@/src/utils/format';
 
 export interface ToastItem {
@@ -56,6 +58,8 @@ interface DataContextValue {
   users: User[];
   contacts: ContactMessage[];
   settings: SiteSettings | null;
+  /** Isi Beranda (selalu lengkap: data tersimpan digabung dengan isi bawaan). */
+  homepageContent: HomepageContent;
   auditLogs: AuditLogEntry[];
   dataSource: DataSourceMode;
   metrics: DashboardMetrics;
@@ -131,6 +135,7 @@ interface DataContextValue {
 
   submitContactMessage: (input: Omit<ContactMessage, 'id' | 'createdAt'>) => Promise<void>;
   updateSettings: (patch: Partial<SiteSettings>) => Promise<void>;
+  saveHomepageContent: (content: Omit<HomepageContent, 'updatedAt'>) => Promise<void>;
 }
 
 const DataContext = createContext<DataContextValue | null>(null);
@@ -164,6 +169,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [registrationRequests, setRegistrationRequests] = useState<RegistrationRequest[]>([]);
   const [contacts, setContacts] = useState<ContactMessage[]>([]);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const [homepageContent, setHomepageContent] = useState<HomepageContent>(() =>
+    mergeHomepageContent(null)
+  );
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -251,6 +259,14 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         repos.programs.getAll(),
         repos.settings.get(),
       ]);
+
+      // Isi Beranda dimuat terpisah: bila gagal (mis. aturan belum di-deploy), pakai isi bawaan
+      // agar seluruh situs tetap tampil.
+      try {
+        setHomepageContent(mergeHomepageContent(await repos.siteContent.getHomepage()));
+      } catch {
+        setHomepageContent(mergeHomepageContent(null));
+      }
 
       setArticles(nextArticles);
       setEvents(nextEvents);
@@ -362,6 +378,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       users,
       contacts,
       settings,
+      homepageContent,
       auditLogs,
       dataSource,
       metrics,
@@ -649,6 +666,19 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             : 'Pesan Anda telah dicatat dalam mode pratinjau.'
         );
       },
+      saveHomepageContent: async (content) => {
+        if (isFirebaseMode && currentUser?.role !== 'super_admin') {
+          throw new Error('Hanya Super Admin yang dapat mengubah tampilan Beranda.');
+        }
+        const saved = await repos.siteContent.saveHomepage(content);
+        setHomepageContent(mergeHomepageContent(saved));
+        await appendAudit('settings_update', 'siteContent', HOMEPAGE_DOC_ID, 'Memperbarui tampilan Beranda.');
+        notify(
+          isFirebaseMode
+            ? 'Tampilan Beranda berhasil disimpan.'
+            : 'Tampilan Beranda disimpan (mode pratinjau).'
+        );
+      },
       updateSettings: async (patch) => {
         const next = await repos.settings.update(patch);
         setSettings(next);
@@ -679,6 +709,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       registrationRequests,
       contacts,
       settings,
+      homepageContent,
       auditLogs,
       dataSource,
       isFirebaseMode,

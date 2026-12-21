@@ -50,6 +50,10 @@ firebase deploy --only hosting,firestore,storage
 
 Proyek Firebase yang dipakai sudah diatur di `.firebaserc` dan `firebase.json`.
 
+## Tampilan Beranda (khusus Super Admin)
+
+Foto utama dan teks halaman depan dapat diubah lewat **Dashboard → Tampilan Beranda**: deskripsi, bagian Tentang, empat Nilai Utama, dan ajakan bergabung. Data disimpan di `siteContent/homepage`. Semua orang boleh membacanya, tetapi hanya Super Admin yang aktif yang boleh mengubahnya (skema dicek di `firestore.rules`). Selama belum pernah disimpan, Beranda memakai isi bawaan dari `src/config/homepage.ts`.
+
 ## Upload gambar ke Google Drive
 
 Firebase Storage membutuhkan paket berbayar (Blaze), jadi gambar yang diunggah dari panel admin (Galeri, sampul Artikel, sampul Kegiatan) disimpan di **Google Drive** melalui Google Apps Script di folder `apps-script/`. Gratis dan tanpa kartu.

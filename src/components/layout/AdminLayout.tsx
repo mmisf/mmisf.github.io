@@ -8,6 +8,7 @@ import {
   IconCircleXFilled,
   IconClipboardCheckFilled,
   IconExternalLinkFilled,
+  IconHomeFilled,
   IconLayoutDashboardFilled,
   IconLockFilled,
   IconLogout,
@@ -33,6 +34,7 @@ const ALL_STAFF: UserRole[] = [
   'event_manager',
   'organization_manager',
 ];
+const SUPER_ADMIN_ONLY: UserRole[] = ['super_admin'];
 const ADMIN_ROLES: UserRole[] = ['super_admin', 'administrator'];
 const EDITOR_ROLES: UserRole[] = ['super_admin', 'administrator', 'editor'];
 const EVENT_ROLES: UserRole[] = ['super_admin', 'administrator', 'event_manager'];
@@ -48,6 +50,7 @@ const ADMIN_NAV = [
   { to: '/admin/keanggotaan', label: 'Minat Anggota', icon: IconUserSquareRoundedFilled, roles: ADMIN_ROLES },
   { to: '/admin/pengumuman', label: 'Pengumuman', icon: IconBellFilled, roles: ADMIN_ROLES },
   { to: '/admin/pengguna', label: 'Pengguna & Peran', icon: IconShieldFilled, roles: ADMIN_ROLES },
+  { to: '/admin/beranda', label: 'Tampilan Beranda', icon: IconHomeFilled, roles: SUPER_ADMIN_ONLY },
   { to: '/admin/pengaturan', label: 'Pengaturan Umum', icon: IconSettingsFilled, roles: ADMIN_ROLES },
 ];
 
@@ -61,6 +64,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin/keanggotaan': 'Tinjauan Minat Keanggotaan',
   '/admin/pengumuman': 'Manajemen Pengumuman',
   '/admin/pengguna': 'Pengguna & Hak Akses (RBAC)',
+  '/admin/beranda': 'Tampilan Beranda',
   '/admin/pengaturan': 'Pengaturan Umum Organisasi',
 };
 

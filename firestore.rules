@@ -307,6 +307,46 @@ service cloud.firestore {
         && data.iconKey in ['book', 'moon', 'heart', 'users', 'school', 'sport', 'bulb', 'community'];
     }
 
+    // Isi Beranda (siteContent/homepage). Batas panjang = HOMEPAGE_LIMITS di src/config/homepage.ts.
+    function isValidHomepageValue(v) {
+      return v is map
+        && v.keys().hasAll(['title', 'description'])
+        && v.keys().hasOnly(['title', 'description'])
+        && isValidString(v.title, 2, 80)
+        && isValidString(v.description, 5, 400);
+    }
+
+    function isValidHomepagePayload(data) {
+      return data.keys().hasAll([
+          'heroDescription', 'heroImage', 'heroImageAlt', 'heroCaption',
+          'introTitle', 'introParagraph1', 'introParagraph2',
+          'valuesTitle', 'valuesNote', 'values', 'ctaTitle', 'ctaText', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'heroDescription', 'heroImage', 'heroImageAlt', 'heroCaption',
+          'introTitle', 'introParagraph1', 'introParagraph2',
+          'valuesTitle', 'valuesNote', 'values', 'ctaTitle', 'ctaText', 'updatedAt'
+        ])
+        && isValidString(data.heroDescription, 10, 600)
+        && isSafeUrl(data.heroImage, 1000)
+        && isValidString(data.heroImageAlt, 3, 200)
+        && isValidString(data.heroCaption, 0, 200)
+        && isValidString(data.introTitle, 3, 160)
+        && isValidString(data.introParagraph1, 10, 1500)
+        && isValidString(data.introParagraph2, 10, 1500)
+        && isValidString(data.valuesTitle, 3, 160)
+        && isValidString(data.valuesNote, 0, 400)
+        && data.values is list
+        && data.values.size() == 4
+        && isValidHomepageValue(data.values[0])
+        && isValidHomepageValue(data.values[1])
+        && isValidHomepageValue(data.values[2])
+        && isValidHomepageValue(data.values[3])
+        && isValidString(data.ctaTitle, 3, 160)
+        && isValidString(data.ctaText, 10, 600)
+        && isValidString(data.updatedAt, 10, 40);
+    }
+
     function isValidSettingsPayload(data) {
       return data.keys().hasAll([
           'organizationName', 'shortName', 'registrationOpenGlobally',
@@ -560,6 +600,14 @@ service cloud.firestore {
       allow get: if isValidId(settingId);
       allow list: if false;
       allow create, update: if isValidId(settingId) && isAdmin() && isValidSettingsPayload(request.resource.data);
+      allow delete: if false;
+    }
+
+    // siteContent: isi Beranda. Dibaca publik; hanya Super Admin (aktif) yang dapat mengubah.
+    match /siteContent/{docId} {
+      allow get: if docId == 'homepage';
+      allow list: if false;
+      allow create, update: if docId == 'homepage' && isSuperAdmin() && isValidHomepagePayload(request.resource.data);
       allow delete: if false;
     }
 

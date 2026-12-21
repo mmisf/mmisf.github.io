@@ -37,7 +37,7 @@ service firebase.storage {
     }
 
     function isPublicFolder(folder) {
-      return folder in ['articles', 'events', 'gallery', 'albums', 'members'];
+      return folder in ['articles', 'events', 'gallery', 'albums', 'members', 'homepage'];
     }
 
     function isSafeFileName(fileName) {

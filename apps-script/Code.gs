@@ -26,7 +26,7 @@ var CONFIG = {
   // Harus sama dengan DRIVE_MAX_UPLOAD_MB di src/config/media.ts.
   MAX_BYTES: 35 * 1024 * 1024,
   ALLOWED_MIME: ['image/jpeg', 'image/png', 'image/webp'],
-  FOLDERS: ['articles', 'events', 'gallery', 'albums', 'members'],
+  FOLDERS: ['articles', 'events', 'gallery', 'albums', 'members', 'homepage'],
   ROLES: ['super_admin', 'administrator', 'editor', 'event_manager', 'organization_manager'],
 };
 

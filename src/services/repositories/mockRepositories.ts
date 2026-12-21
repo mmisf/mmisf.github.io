@@ -26,6 +26,7 @@ import type {
   Event,
   EventRegistration,
   GalleryItem,
+  HomepageContent,
   MembershipApplication,
   OrganizationMember,
   OrganizationPeriod,
@@ -59,6 +60,7 @@ export function createMockRepositoryBundle(): IRepositoryBundle {
   let announcements: Announcement[] = [...seedAnnouncements];
   const programs: ProgramItem[] = [...seedPrograms];
   let users: User[] = [...seedUsers];
+  let homepageContent: HomepageContent | null = null;
   // Contoh permintaan pendaftaran agar alur Super Admin dapat dicoba di mode pratinjau.
   let registrationRequests: RegistrationRequest[] = [
     {
@@ -451,6 +453,14 @@ export function createMockRepositoryBundle(): IRepositoryBundle {
         };
         contacts = [item, ...contacts];
         return delay(item);
+      },
+    },
+
+    siteContent: {
+      getHomepage: () => delay(homepageContent ? { ...homepageContent } : null),
+      saveHomepage: (content) => {
+        homepageContent = { ...content, updatedAt: new Date().toISOString() };
+        return delay({ ...homepageContent });
       },
     },
 

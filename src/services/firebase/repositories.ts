@@ -1,4 +1,5 @@
 import { doc, getDoc, orderBy, where, writeBatch } from 'firebase/firestore';
+import { HOMEPAGE_DOC_ID } from '@/src/config/homepage';
 import { SITE_CONFIG } from '@/src/config/site';
 import { getFirebaseServices } from '@/src/services/firebase/app';
 import {
@@ -29,6 +30,7 @@ import type {
   Event,
   EventRegistration,
   GalleryItem,
+  HomepageContent,
   MembershipApplication,
   OrganizationMember,
   OrganizationPeriod,
@@ -399,6 +401,33 @@ export function createFirebaseRepositoryBundle(): IRepositoryBundle {
           ...input,
           createdAt: new Date().toISOString(),
         }),
+    },
+
+    siteContent: {
+      getHomepage: async () => {
+        const docData = await getDocumentById<HomepageContent & { id: string }>(
+          FIRESTORE_COLLECTIONS.siteContent,
+          HOMEPAGE_DOC_ID
+        );
+        if (!docData) return null;
+        const { id: _id, ...content } = docData;
+        return content;
+      },
+      saveHomepage: async (content) => {
+        const payload: HomepageContent = {
+          ...content,
+          values: content.values.map((v) => ({ title: v.title, description: v.description })),
+          updatedAt: new Date().toISOString(),
+        };
+        // merge=false: dokumen diganti utuh agar sesuai skema ketat di firestore.rules.
+        await setDocumentById<HomepageContent & { id: string }>(
+          FIRESTORE_COLLECTIONS.siteContent,
+          HOMEPAGE_DOC_ID,
+          payload,
+          false
+        );
+        return payload;
+      },
     },
 
     settings: {

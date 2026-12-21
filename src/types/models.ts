@@ -249,6 +249,32 @@ export interface DashboardMetrics {
   pendingApplications: number;
 }
 
+export interface HomepageValue {
+  title: string;
+  description: string;
+}
+
+/**
+ * Isi halaman Beranda yang dapat diubah Super Admin (dokumen `siteContent/homepage`).
+ * Kegiatan, artikel, galeri, program, dan pengumuman tetap diambil dari koleksinya masing-masing.
+ */
+export interface HomepageContent {
+  heroDescription: string;
+  heroImage: string;
+  heroImageAlt: string;
+  heroCaption: string;
+  introTitle: string;
+  introParagraph1: string;
+  introParagraph2: string;
+  valuesTitle: string;
+  valuesNote: string;
+  /** Tepat 4 nilai. */
+  values: HomepageValue[];
+  ctaTitle: string;
+  ctaText: string;
+  updatedAt: string;
+}
+
 export interface SiteSettings {
   organizationName: string;
   shortName: string;

@@ -189,6 +189,11 @@ describe('Apps Script: hak per folder (sama dengan storage.rules)', () => {
     world.profile = { role: 'administrator' };
     expect(upload('events', JPEG).ok).toBe(true);
   });
+  it('folder homepage (foto Beranda) hanya untuk administrator & super admin', () => {
+    expect(upload('homepage', JPEG).code).toBe('forbidden'); // editor
+    world.profile = { role: 'administrator', status: 'active' };
+    expect(upload('homepage', JPEG).ok).toBe(true);
+  });
   it('folder di luar daftar ditolak', () => {
     world.profile = { role: 'super_admin', status: 'active' };
     expect(upload('../rahasia', JPEG).code).toBe('bad_request');

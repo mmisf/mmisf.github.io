@@ -27,6 +27,7 @@ export function ImageUploadField({
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [previewFailedFor, setPreviewFailedFor] = useState<string | null>(null);
 
   async function handleFile(file: File) {
     setError(null);
@@ -97,13 +98,19 @@ export function ImageUploadField({
       ) : (
         <p className="mt-1 text-[11px] text-[#565B56]">JPG, PNG, atau WebP, maksimal {getMaxUploadMB()} MB.</p>
       )}
-      {value && /^(https?:\/\/|\/|data:image\/)/.test(value) && (
+      {value && /^(https?:\/\/|\/|data:image\/)/.test(value) && previewFailedFor !== value && (
         <img
           src={normalizeImageUrl(value)}
           alt="Pratinjau gambar"
           className="mt-2 h-24 w-auto max-w-full rounded-md border border-[#E0D8C8] object-cover"
           referrerPolicy="no-referrer"
+          onError={() => setPreviewFailedFor(value)}
         />
+      )}
+      {value && previewFailedFor === value && (
+        <p className="mt-1 text-[11px] text-[#9E2A2B]">
+          Pratinjau gagal dimuat. Pastikan link benar dan (untuk Google Drive) dibagikan ke “Siapa saja yang memiliki link”.
+        </p>
       )}
     </div>
   );
