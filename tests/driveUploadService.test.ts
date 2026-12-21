@@ -38,3 +38,40 @@ describe('batas ukuran upload', () => {
     expect(validateUploadFile(fake(36))).toMatch(/35 MB/);
   });
 });
+
+describe('uploadToDrive: tanpa CORS preflight', () => {
+  it('memakai fetch POST dengan body string dan tanpa header kustom (simple request)', async () => {
+    const { uploadToDrive } = await import('@/src/services/media/driveUploadService');
+    const calls: { url: string; init: RequestInit }[] = [];
+    const ok = { ok: true, fileId: 'f1', url: 'https://lh3.googleusercontent.com/d/f1', storagePath: 'drive:f1', contentType: 'image/jpeg', sizeBytes: 3 };
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify(ok), { status: 200 });
+    }) as typeof fetch;
+    try {
+      const progress: number[] = [];
+      const file = new File([new Uint8Array([0xff, 0xd8, 0xff])], 'a.jpg', { type: 'image/jpeg' });
+      const res = await uploadToDrive({ endpoint: 'https://script.google.com/macros/s/X/exec', idToken: 't', folder: 'gallery', file, onProgress: (p) => progress.push(p) });
+      expect(res.fileId).toBe('f1');
+      expect(calls).toHaveLength(1);
+      expect(calls[0].init.method).toBe('POST');
+      expect(typeof calls[0].init.body).toBe('string');
+      expect(calls[0].init.headers).toBeUndefined();
+      expect(progress.at(-1)).toBe(100);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+  it('kegagalan jaringan memberi petunjuk soal akses "Anyone"', async () => {
+    const { uploadToDrive } = await import('@/src/services/media/driveUploadService');
+    const original = globalThis.fetch;
+    globalThis.fetch = (async () => { throw new TypeError('Failed to fetch'); }) as typeof fetch;
+    try {
+      const file = new File([new Uint8Array([1])], 'a.jpg', { type: 'image/jpeg' });
+      await expect(uploadToDrive({ endpoint: 'https://x/exec', idToken: 't', folder: 'gallery', file })).rejects.toThrow(/Anyone/);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});
