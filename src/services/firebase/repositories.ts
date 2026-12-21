@@ -1,0 +1,392 @@
+import { orderBy, where } from 'firebase/firestore';
+import { SITE_CONFIG } from '@/src/config/site';
+import { getFirebaseServices } from '@/src/services/firebase/app';
+import {
+  FIRESTORE_COLLECTIONS,
+  getMissingFirebaseEnvKeys,
+  isFirebaseConfigured,
+} from '@/src/services/firebase/config';
+import {
+  createCollectionDoc,
+  deleteDocumentById,
+  getDocumentById,
+  listCollectionDocs,
+  recordAuditLog,
+  setDocumentById,
+  updateDocumentById,
+} from '@/src/services/firebase/firestoreService';
+import type { IRepositoryBundle } from '@/src/services/repositories/interfaces';
+import type {
+  Album,
+  Announcement,
+  Article,
+  AuditLogEntry,
+  ContactMessage,
+  Department,
+  Event,
+  EventRegistration,
+  GalleryItem,
+  MembershipApplication,
+  OrganizationMember,
+  OrganizationPeriod,
+  Position,
+  ProgramItem,
+  SiteSettings,
+  User,
+  UserRole,
+} from '@/src/types/models';
+
+const SITE_SETTINGS_DOC_ID = 'general';
+
+let activeFirebaseRole: UserRole | null = null;
+
+/**
+ * Menyinkronkan peran pengguna Firebase yang terverifikasi agar kueri
+ * koleksi berbatas status (`published` vs draf) selalu selaras dengan `firestore.rules`.
+ */
+export function setActiveFirebaseRole(role: UserRole | null): void {
+  activeFirebaseRole = role;
+}
+
+function isActiveRoleIn(allowed: UserRole[]): boolean {
+  return hasAuthenticatedSession() && activeFirebaseRole !== null && allowed.includes(activeFirebaseRole);
+}
+
+function defaultSiteSettings(): SiteSettings {
+  return {
+    organizationName: SITE_CONFIG.name,
+    shortName: SITE_CONFIG.shortName,
+    location: SITE_CONFIG.locationFull,
+    supportingDescription: SITE_CONFIG.heroDescription,
+    address: SITE_CONFIG.contactPlaceholders.address,
+    email: SITE_CONFIG.contactPlaceholders.email,
+    whatsapp: SITE_CONFIG.contactPlaceholders.whatsappLabel,
+    instagram: SITE_CONFIG.contactPlaceholders.instagramHandle,
+    officeHours: SITE_CONFIG.contactPlaceholders.officeHours,
+    registrationOpenGlobally: true,
+    showAnnouncementBanner: true,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function hasAuthenticatedSession(): boolean {
+  try {
+    return Boolean(getFirebaseServices().auth.currentUser);
+  } catch {
+    return false;
+  }
+}
+
+function sortByDateDesc<T>(items: T[], getDate: (item: T) => string | null | undefined): T[] {
+  return [...items].sort((a, b) => {
+    const da = getDate(a) ?? '';
+    const db = getDate(b) ?? '';
+    return db.localeCompare(da);
+  });
+}
+
+/**
+ * Implementasi lengkap repositori Cloud Firestore untuk Shihabul Fatta.
+ * Kueri koleksi publik secara otomatis memfilter `status == 'published'`
+ * kecuali sesi pengurus aktif memang memiliki peran pembacaan draf sesuai `firestore.rules`.
+ */
+export function createFirebaseRepositoryBundle(): IRepositoryBundle {
+  if (!isFirebaseConfigured) {
+    const missing = getMissingFirebaseEnvKeys().join(', ');
+    throw new Error(
+      `Firebase belum dikonfigurasi. Lengkapi konfigurasi berikut: ${missing}.`
+    );
+  }
+
+  return {
+    articles: {
+      getAll: async () => {
+        const canReadDrafts = isActiveRoleIn(['super_admin', 'administrator', 'editor']);
+        const items = await listCollectionDocs<Article>(
+          FIRESTORE_COLLECTIONS.articles,
+          canReadDrafts ? [] : [where('status', '==', 'published')]
+        );
+        return sortByDateDesc(items, (a) => a.createdAt);
+      },
+      getBySlug: async (slug) => {
+        const canReadDrafts = isActiveRoleIn(['super_admin', 'administrator', 'editor']);
+        const items = await listCollectionDocs<Article>(
+          FIRESTORE_COLLECTIONS.articles,
+          canReadDrafts
+            ? [where('slug', '==', slug)]
+            : [where('slug', '==', slug), where('status', '==', 'published')],
+          1
+        );
+        return items[0] ?? null;
+      },
+      create: (input) => {
+        const now = new Date().toISOString();
+        const uid = getFirebaseServices().auth.currentUser?.uid;
+        return createCollectionDoc<Article>(FIRESTORE_COLLECTIONS.articles, {
+          ...input,
+          authorId: uid ?? input.authorId,
+          createdAt: now,
+          updatedAt: now,
+        });
+      },
+      update: (id, patch) =>
+        updateDocumentById<Article>(FIRESTORE_COLLECTIONS.articles, id, {
+          ...patch,
+          updatedAt: new Date().toISOString(),
+        }),
+      remove: (id) => deleteDocumentById(FIRESTORE_COLLECTIONS.articles, id),
+    },
+
+    events: {
+      getAll: async () => {
+        const canReadDrafts = isActiveRoleIn(['super_admin', 'administrator', 'event_manager']);
+        const items = await listCollectionDocs<Event>(
+          FIRESTORE_COLLECTIONS.events,
+          canReadDrafts ? [] : [where('status', '==', 'published')]
+        );
+        return sortByDateDesc(items, (e) => e.startDate);
+      },
+      getBySlug: async (slug) => {
+        const canReadDrafts = isActiveRoleIn(['super_admin', 'administrator', 'event_manager']);
+        const items = await listCollectionDocs<Event>(
+          FIRESTORE_COLLECTIONS.events,
+          canReadDrafts
+            ? [where('slug', '==', slug)]
+            : [where('slug', '==', slug), where('status', '==', 'published')],
+          1
+        );
+        return items[0] ?? null;
+      },
+      create: (input) =>
+        createCollectionDoc<Event>(FIRESTORE_COLLECTIONS.events, {
+          ...input,
+          createdAt: new Date().toISOString(),
+        }),
+      update: (id, patch) => updateDocumentById<Event>(FIRESTORE_COLLECTIONS.events, id, patch),
+      remove: (id) => deleteDocumentById(FIRESTORE_COLLECTIONS.events, id),
+      getRegistrations: async (eventId) => {
+        const items = await listCollectionDocs<EventRegistration>(
+          FIRESTORE_COLLECTIONS.eventRegistrations,
+          eventId ? [where('eventId', '==', eventId)] : []
+        );
+        return sortByDateDesc(items, (r) => r.createdAt);
+      },
+      registerParticipant: (input) => {
+        const canSetStatus = isActiveRoleIn(['super_admin', 'administrator', 'event_manager']);
+        return createCollectionDoc<EventRegistration>(FIRESTORE_COLLECTIONS.eventRegistrations, {
+          ...input,
+          registrationStatus: canSetStatus ? input.registrationStatus : 'pending',
+          createdAt: new Date().toISOString(),
+        });
+      },
+      updateRegistrationStatus: (id, status) =>
+        updateDocumentById<EventRegistration>(FIRESTORE_COLLECTIONS.eventRegistrations, id, {
+          registrationStatus: status,
+        }),
+      removeRegistration: (id) =>
+        deleteDocumentById(FIRESTORE_COLLECTIONS.eventRegistrations, id),
+    },
+
+    gallery: {
+      getAlbums: async () => {
+        const items = await listCollectionDocs<Album>(FIRESTORE_COLLECTIONS.albums);
+        return sortByDateDesc(items, (a) => a.createdAt);
+      },
+      createAlbum: (input) =>
+        createCollectionDoc<Album>(FIRESTORE_COLLECTIONS.albums, {
+          ...input,
+          createdAt: new Date().toISOString(),
+        }),
+      updateAlbum: (id, patch) =>
+        updateDocumentById<Album>(FIRESTORE_COLLECTIONS.albums, id, patch),
+      removeAlbum: (id) => deleteDocumentById(FIRESTORE_COLLECTIONS.albums, id),
+      getItems: async (albumId) => {
+        const items = await listCollectionDocs<GalleryItem>(
+          FIRESTORE_COLLECTIONS.galleryItems,
+          albumId ? [where('albumId', '==', albumId)] : []
+        );
+        return sortByDateDesc(items, (g) => g.createdAt);
+      },
+      createItem: (input) =>
+        createCollectionDoc<GalleryItem>(FIRESTORE_COLLECTIONS.galleryItems, {
+          ...input,
+          createdAt: new Date().toISOString(),
+        }),
+      updateItem: (id, patch) =>
+        updateDocumentById<GalleryItem>(FIRESTORE_COLLECTIONS.galleryItems, id, patch),
+      removeItem: (id) => deleteDocumentById(FIRESTORE_COLLECTIONS.galleryItems, id),
+    },
+
+    organization: {
+      getPeriods: () =>
+        listCollectionDocs<OrganizationPeriod>(FIRESTORE_COLLECTIONS.organizationPeriods, [
+          orderBy('startYear', 'desc'),
+        ]),
+      createPeriod: (input) =>
+        createCollectionDoc<OrganizationPeriod>(
+          FIRESTORE_COLLECTIONS.organizationPeriods,
+          input
+        ),
+      updatePeriod: (id, patch) =>
+        updateDocumentById<OrganizationPeriod>(
+          FIRESTORE_COLLECTIONS.organizationPeriods,
+          id,
+          patch
+        ),
+      removePeriod: (id) =>
+        deleteDocumentById(FIRESTORE_COLLECTIONS.organizationPeriods, id),
+      getDepartments: () =>
+        listCollectionDocs<Department>(FIRESTORE_COLLECTIONS.departments, [
+          orderBy('order', 'asc'),
+        ]),
+      createDepartment: (input) =>
+        createCollectionDoc<Department>(FIRESTORE_COLLECTIONS.departments, input),
+      updateDepartment: (id, patch) =>
+        updateDocumentById<Department>(FIRESTORE_COLLECTIONS.departments, id, patch),
+      removeDepartment: (id) => deleteDocumentById(FIRESTORE_COLLECTIONS.departments, id),
+      getPositions: () =>
+        listCollectionDocs<Position>(FIRESTORE_COLLECTIONS.positions, [
+          orderBy('order', 'asc'),
+        ]),
+      createPosition: (input) =>
+        createCollectionDoc<Position>(FIRESTORE_COLLECTIONS.positions, input),
+      updatePosition: (id, patch) =>
+        updateDocumentById<Position>(FIRESTORE_COLLECTIONS.positions, id, patch),
+      removePosition: (id) => deleteDocumentById(FIRESTORE_COLLECTIONS.positions, id),
+      getMembers: () =>
+        listCollectionDocs<OrganizationMember>(FIRESTORE_COLLECTIONS.organizationMembers),
+      createMember: (input) =>
+        createCollectionDoc<OrganizationMember>(
+          FIRESTORE_COLLECTIONS.organizationMembers,
+          input
+        ),
+      updateMember: (id, patch) =>
+        updateDocumentById<OrganizationMember>(
+          FIRESTORE_COLLECTIONS.organizationMembers,
+          id,
+          patch
+        ),
+      removeMember: (id) =>
+        deleteDocumentById(FIRESTORE_COLLECTIONS.organizationMembers, id),
+    },
+
+    memberships: {
+      getAll: async () => {
+        const items = await listCollectionDocs<MembershipApplication>(
+          FIRESTORE_COLLECTIONS.membershipApplications
+        );
+        return sortByDateDesc(items, (m) => m.createdAt);
+      },
+      submit: (input) =>
+        createCollectionDoc<MembershipApplication>(
+          FIRESTORE_COLLECTIONS.membershipApplications,
+          {
+            ...input,
+            status: 'pending',
+            adminNotes: '',
+            createdAt: new Date().toISOString(),
+          }
+        ),
+      updateStatus: (id, status, adminNotes) =>
+        updateDocumentById<MembershipApplication>(
+          FIRESTORE_COLLECTIONS.membershipApplications,
+          id,
+          { status, adminNotes }
+        ),
+      remove: (id) =>
+        deleteDocumentById(FIRESTORE_COLLECTIONS.membershipApplications, id),
+    },
+
+    announcements: {
+      getAll: () => {
+        const canReadDrafts = isActiveRoleIn(['super_admin', 'administrator']);
+        return listCollectionDocs<Announcement>(
+          FIRESTORE_COLLECTIONS.announcements,
+          canReadDrafts ? [] : [where('status', '==', 'published')]
+        );
+      },
+      create: (input) =>
+        createCollectionDoc<Announcement>(FIRESTORE_COLLECTIONS.announcements, input),
+      update: (id, patch) =>
+        updateDocumentById<Announcement>(FIRESTORE_COLLECTIONS.announcements, id, patch),
+      remove: (id) => deleteDocumentById(FIRESTORE_COLLECTIONS.announcements, id),
+    },
+
+    programs: {
+      getAll: () => listCollectionDocs<ProgramItem>(FIRESTORE_COLLECTIONS.programs),
+    },
+
+    users: {
+      getAll: () => listCollectionDocs<User>(FIRESTORE_COLLECTIONS.users),
+      create: (input) =>
+        createCollectionDoc<User>(FIRESTORE_COLLECTIONS.users, {
+          ...input,
+          createdAt: new Date().toISOString(),
+        }),
+      update: (id, patch) => updateDocumentById<User>(FIRESTORE_COLLECTIONS.users, id, patch),
+      updateRole: (id, role) =>
+        updateDocumentById<User>(FIRESTORE_COLLECTIONS.users, id, { role }),
+      remove: (id) => deleteDocumentById(FIRESTORE_COLLECTIONS.users, id),
+    },
+
+    contacts: {
+      getAll: async () => {
+        const items = await listCollectionDocs<ContactMessage>(
+          FIRESTORE_COLLECTIONS.contactMessages
+        );
+        return sortByDateDesc(items, (c) => c.createdAt);
+      },
+      submit: (input) =>
+        createCollectionDoc<ContactMessage>(FIRESTORE_COLLECTIONS.contactMessages, {
+          ...input,
+          createdAt: new Date().toISOString(),
+        }),
+    },
+
+    settings: {
+      get: async () => {
+        const docData = await getDocumentById<SiteSettings & { id: string }>(
+          FIRESTORE_COLLECTIONS.settings,
+          SITE_SETTINGS_DOC_ID
+        );
+        if (!docData) return defaultSiteSettings();
+        const { id: _id, ...settings } = docData;
+        return settings;
+      },
+      update: async (patch) => {
+        const current = await getDocumentById<SiteSettings & { id: string }>(
+          FIRESTORE_COLLECTIONS.settings,
+          SITE_SETTINGS_DOC_ID
+        );
+        const merged: SiteSettings = {
+          ...(current
+            ? (() => {
+                const { id: _id, ...rest } = current;
+                return rest;
+              })()
+            : defaultSiteSettings()),
+          ...patch,
+          updatedAt: new Date().toISOString(),
+        };
+        const saved = await setDocumentById<SiteSettings & { id: string }>(
+          FIRESTORE_COLLECTIONS.settings,
+          SITE_SETTINGS_DOC_ID,
+          merged,
+          true
+        );
+        const { id: _savedId, ...result } = saved;
+        return result;
+      },
+    },
+
+    auditLogs: {
+      getAll: async () => {
+        const items = await listCollectionDocs<AuditLogEntry>(
+          FIRESTORE_COLLECTIONS.auditLogs
+        );
+        return sortByDateDesc(items, (l) => l.createdAt);
+      },
+      append: (entry) => recordAuditLog(entry),
+    },
+  };
+}

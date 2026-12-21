@@ -1,0 +1,232 @@
+export type UserRole =
+  | 'super_admin'
+  | 'administrator'
+  | 'editor'
+  | 'event_manager'
+  | 'organization_manager';
+
+export const USER_ROLE_LABELS: Record<UserRole, string> = {
+  super_admin: 'Super Admin',
+  administrator: 'Administrator',
+  editor: 'Editor',
+  event_manager: 'Event Manager',
+  organization_manager: 'Organization Manager',
+};
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  photoURL: string;
+  createdAt: string;
+}
+
+export type PublicationStatus = 'draft' | 'published' | 'archived';
+
+export interface Article {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  coverImage: string;
+  category: string;
+  authorId: string;
+  authorName?: string;
+  featured?: boolean;
+  readTimeMinutes?: number;
+  status: PublicationStatus;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type EventRegistrationStatus = 'open' | 'closed' | 'full' | 'not_required';
+
+export interface Event {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  summary: string;
+  description: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  coverImage: string;
+  capacity: number;
+  registrationStatus: EventRegistrationStatus;
+  status: PublicationStatus;
+  createdAt: string;
+}
+
+export type ParticipantStatus = 'confirmed' | 'pending' | 'cancelled';
+
+export interface EventRegistration {
+  id: string;
+  eventId: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  note?: string;
+  registrationStatus: ParticipantStatus;
+  createdAt: string;
+}
+
+export interface Album {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  coverImage: string;
+  date: string;
+  createdAt: string;
+}
+
+export type GalleryMediaType = 'photo' | 'video';
+
+export interface GalleryItem {
+  id: string;
+  albumId: string;
+  mediaType: GalleryMediaType;
+  category: string;
+  imageURL: string;
+  videoURL?: string;
+  duration?: string;
+  caption: string;
+  createdAt: string;
+}
+
+export type PeriodStatus = 'active' | 'archived' | 'planned';
+
+export interface OrganizationPeriod {
+  id: string;
+  name: string;
+  startYear: number;
+  endYear: number;
+  status: PeriodStatus;
+}
+
+export interface Department {
+  id: string;
+  name: string;
+  description: string;
+  order: number;
+}
+
+export interface Position {
+  id: string;
+  title: string;
+  departmentId: string;
+  level: 'core' | 'head' | 'staff';
+  order: number;
+}
+
+export interface OrganizationMember {
+  id: string;
+  periodId: string;
+  name: string;
+  positionId: string;
+  departmentId: string;
+  photoURL: string;
+  bio: string;
+}
+
+export type MembershipStatus = 'pending' | 'approved' | 'rejected';
+
+export interface MembershipApplication {
+  id: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  address: string;
+  interest: string;
+  motivation: string;
+  privacyConsent: boolean;
+  status: MembershipStatus;
+  adminNotes: string;
+  createdAt: string;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  content: string;
+  publishedAt: string | null;
+  status: PublicationStatus;
+}
+
+export interface ProgramItem {
+  id: string;
+  category: string;
+  title: string;
+  description: string;
+  scheduleLabel: string;
+  focusArea: string;
+  imageURL: string;
+  iconKey:
+    | 'book'
+    | 'moon'
+    | 'heart'
+    | 'users'
+    | 'school'
+    | 'sport'
+    | 'bulb'
+    | 'community';
+}
+
+export interface ContactMessage {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface DashboardMetrics {
+  totalArticles: number;
+  publishedArticles: number;
+  totalEvents: number;
+  upcomingEvents: number;
+  totalRegistrations: number;
+  galleryAlbums: number;
+  pendingApplications: number;
+}
+
+export interface SiteSettings {
+  organizationName: string;
+  shortName: string;
+  location: string;
+  supportingDescription: string;
+  address: string;
+  email: string;
+  whatsapp: string;
+  instagram: string;
+  officeHours: string;
+  registrationOpenGlobally: boolean;
+  showAnnouncementBanner: boolean;
+  updatedAt: string;
+}
+
+export type AuditAction =
+  | 'create'
+  | 'update'
+  | 'delete'
+  | 'status_change'
+  | 'role_change'
+  | 'settings_update';
+
+export interface AuditLogEntry {
+  id: string;
+  actorId: string;
+  actorName: string;
+  actorRole: UserRole;
+  action: AuditAction;
+  resource: string;
+  resourceId: string;
+  summary: string;
+  createdAt: string;
+}

@@ -1,0 +1,77 @@
+const ID_MONTHS = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+export function formatDateID(iso: string | null | undefined): string {
+  if (!iso) return 'Belum diterbitkan';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${date.getDate()} ${ID_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+export function formatDateTimeID(iso: string | null | undefined): string {
+  if (!iso) return '-';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${date.getDate()} ${ID_MONTHS[date.getMonth()]} ${date.getFullYear()}, ${hours}:${minutes} WIB`;
+}
+
+export function formatTimeRangeID(startIso: string, endIso: string): string {
+  const start = new Date(startIso);
+  const end = new Date(endIso);
+  if (Number.isNaN(start.getTime())) return '-';
+  const sh = String(start.getHours()).padStart(2, '0');
+  const sm = String(start.getMinutes()).padStart(2, '0');
+  if (Number.isNaN(end.getTime())) return `${sh}:${sm} WIB`;
+  const eh = String(end.getHours()).padStart(2, '0');
+  const em = String(end.getMinutes()).padStart(2, '0');
+  return `${sh}:${sm} – ${eh}:${em} WIB`;
+}
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function getInitials(name: string): string {
+  const cleaned = name.replace(/\[|\]|\(.*?\)/g, '').trim();
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SF';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
+export function isUpcomingEvent(startIso: string, endIso?: string): boolean {
+  const target = endIso ? new Date(endIso) : new Date(startIso);
+  return target.getTime() >= Date.now();
+}
+
+export function generateId(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+export function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+export function isValidPhone(value: string): boolean {
+  const digits = value.replace(/\D/g, '');
+  return digits.length >= 9 && digits.length <= 15;
+}
