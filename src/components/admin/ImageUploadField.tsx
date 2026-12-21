@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { IconPhotoUp } from '@tabler/icons-react';
 import { getMaxUploadMB } from '@/src/config/media';
 import { uploadMediaFile, validateUploadFile, type StorageFolder } from '@/src/services/firebase';
+import { normalizeImageUrl } from '@/src/utils/format';
 
 interface ImageUploadFieldProps {
   label: string;
@@ -60,6 +61,7 @@ export function ImageUploadField({
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onBlur={() => onChange(normalizeImageUrl(value))}
           placeholder="https://... atau unggah gambar"
           className="flex-1 min-w-0 px-3 py-2 text-sm bg-[#FAF8F3] border border-[#E0D8C8] rounded-lg"
         />
@@ -97,7 +99,7 @@ export function ImageUploadField({
       )}
       {value && /^(https?:\/\/|\/|data:image\/)/.test(value) && (
         <img
-          src={value}
+          src={normalizeImageUrl(value)}
           alt="Pratinjau gambar"
           className="mt-2 h-24 w-auto max-w-full rounded-md border border-[#E0D8C8] object-cover"
           referrerPolicy="no-referrer"

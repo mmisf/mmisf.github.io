@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { IconPhotoFilled } from '@tabler/icons-react';
+import { normalizeImageUrl } from '@/src/utils/format';
 
 interface ImageWithFallbackProps {
   src: string;
@@ -37,7 +38,7 @@ export function ImageWithFallback({
 
   return (
     <img
-      src={src}
+      src={normalizeImageUrl(src)}
       alt={alt}
       loading={loading}
       referrerPolicy="no-referrer"

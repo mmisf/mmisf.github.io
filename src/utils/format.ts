@@ -75,3 +75,23 @@ export function isValidPhone(value: string): boolean {
   const digits = value.replace(/\D/g, '');
   return digits.length >= 9 && digits.length <= 15;
 }
+
+/**
+ * Mengubah link halaman Google Drive menjadi link gambar langsung yang bisa ditampilkan di <img>.
+ * Contoh yang dikenali:
+ *   https://drive.google.com/file/d/<ID>/view?usp=sharing
+ *   https://drive.google.com/open?id=<ID>
+ *   https://drive.google.com/uc?export=view&id=<ID>
+ *   https://drive.google.com/thumbnail?id=<ID>
+ * Link lain dikembalikan apa adanya (sudah di-trim).
+ * Berkas Drive tetap harus dibagikan "Siapa saja yang memiliki link".
+ */
+export function normalizeImageUrl(url: string | null | undefined): string {
+  const value = (url ?? '').trim();
+  if (!value) return '';
+  const m =
+    value.match(/^https?:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/) ||
+    value.match(/^https?:\/\/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([A-Za-z0-9_-]{10,})/) ||
+    value.match(/^https?:\/\/docs\.google\.com\/uc\?(?:[^#]*&)?id=([A-Za-z0-9_-]{10,})/);
+  return m ? `https://lh3.googleusercontent.com/d/${m[1]}` : value;
+}

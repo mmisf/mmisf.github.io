@@ -17,7 +17,7 @@ import { EVENT_CATEGORIES, SITE_CONFIG } from '@/src/config/site';
 import { useDataStore } from '@/src/hooks/useDataStore';
 import { STORAGE_PATHS } from '@/src/services/firebase';
 import type { Event, EventRegistrationStatus } from '@/src/types/models';
-import { formatDateID, slugify } from '@/src/utils/format';
+import { formatDateID, slugify, normalizeImageUrl } from '@/src/utils/format';
 
 const PAGE_SIZE = 5;
 
@@ -129,7 +129,7 @@ export function AdminEventsPage() {
       setFormError('Ringkasan kegiatan minimal 10 karakter.');
       return;
     }
-    const normalizedCover = coverImage.trim();
+    const normalizedCover = normalizeImageUrl(coverImage);
     if (normalizedCover && !/^(https?:\/\/|\/)/i.test(normalizedCover)) {
       setFormError('URL gambar sampul harus diawali dengan https://, http://, atau /.');
       return;
@@ -146,7 +146,7 @@ export function AdminEventsPage() {
       endDate: new Date(endDate).toISOString(),
       capacity: Math.max(1, Number(capacity) || 1),
       registrationStatus: regStatus,
-      coverImage: coverImage.trim() || SITE_CONFIG.assets.pengajianMalam,
+      coverImage: normalizeImageUrl(coverImage) || SITE_CONFIG.assets.pengajianMalam,
       status: editing?.status ?? 'published',
     };
 

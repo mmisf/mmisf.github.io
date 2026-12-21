@@ -20,7 +20,7 @@ import { useDataStore } from '@/src/hooks/useDataStore';
 import { getMaxUploadMB } from '@/src/config/media';
 import { STORAGE_PATHS, uploadMediaFile, validateUploadFile } from '@/src/services/firebase';
 import type { Album, GalleryItem, GalleryMediaType } from '@/src/types/models';
-import { formatDateID } from '@/src/utils/format';
+import { formatDateID, normalizeImageUrl } from '@/src/utils/format';
 
 const PAGE_SIZE = 6;
 
@@ -291,7 +291,7 @@ export function AdminGalleryPage() {
         albumId: itemAlbumId,
         mediaType: itemMediaType,
         category: itemCategory,
-        imageURL: itemURL.trim(),
+        imageURL: normalizeImageUrl(itemURL),
         videoURL: itemMediaType === 'video' ? itemVideoURL.trim() : undefined,
         duration: itemMediaType === 'video' && itemDuration.trim() ? itemDuration.trim() : undefined,
         caption: itemCaption.trim(),
@@ -939,7 +939,8 @@ export function AdminGalleryPage() {
                   setItemURL(e.target.value);
                   setItemErrors((prev) => ({ ...prev, imageURL: undefined }));
                 }}
-                placeholder="/src/assets/images/..."
+                onBlur={() => setItemURL((v) => normalizeImageUrl(v))}
+                placeholder="https://... (link Google Drive otomatis diubah)"
                 className="w-full px-3 py-2 text-sm bg-[#FAF8F3] border border-[#E0D8C8] rounded-md focus:outline-none focus:border-[#174D38]"
               />
               {itemErrors.imageURL && (

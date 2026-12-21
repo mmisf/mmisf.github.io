@@ -73,26 +73,47 @@ interface PostOptions {
   onProgress?: (percent: number) => void;
 }
 
-function postToAppsScript({ endpoint, payload, onProgress }: PostOptions): Promise<{ status: number; text: string }> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', endpoint);
-    xhr.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
-    xhr.timeout = 120_000;
-    if (onProgress) {
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable && event.total > 0) {
-          // Sisakan 5% terakhir untuk proses penyimpanan di Drive.
-          onProgress(Math.min(95, Math.round((event.loaded / event.total) * 95)));
-        }
-      };
+/**
+ * Kirim ke Apps Script dengan `fetch` sebagai "simple request" (POST + text/plain, tanpa
+ * header tambahan) agar browser TIDAK mengirim CORS preflight (OPTIONS). Apps Script tidak
+ * dapat menjawab OPTIONS, sehingga permintaan dengan preflight selalu gagal.
+ *
+ * Catatan: jangan pakai XMLHttpRequest dengan `xhr.upload.onprogress` — memasang listener
+ * upload memaksa preflight. Progres di sini diperkirakan dari waktu berjalan.
+ */
+async function postToAppsScript({ endpoint, payload, onProgress }: PostOptions): Promise<{ status: number; text: string }> {
+  const body = JSON.stringify(payload);
+  let timer: ReturnType<typeof setInterval> | undefined;
+  if (onProgress) {
+    let pct = 5;
+    onProgress(pct);
+    timer = setInterval(() => {
+      // Naik perlahan mendekati 90% sampai server menjawab.
+      pct = Math.min(90, pct + Math.max(1, Math.round((90 - pct) / 8)));
+      onProgress(pct);
+    }, 400);
+  }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 180_000);
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      body, // string body → Content-Type: text/plain;charset=UTF-8 (simple request)
+      redirect: 'follow',
+      signal: controller.signal,
+    });
+    return { status: res.status, text: await res.text() };
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new Error('Upload ke Google Drive terlalu lama. Coba lagi atau gunakan gambar yang lebih kecil.');
     }
-    xhr.onload = () => resolve({ status: xhr.status, text: xhr.responseText });
-    xhr.onerror = () =>
-      reject(new Error('Gagal terhubung ke server upload Google Drive. Periksa koneksi internet.'));
-    xhr.ontimeout = () => reject(new Error('Upload ke Google Drive terlalu lama. Coba lagi.'));
-    xhr.send(JSON.stringify(payload));
-  });
+    throw new Error(
+      'Gagal terhubung ke server upload Google Drive. Pastikan Apps Script di-deploy sebagai Web app dengan akses "Anyone", lalu coba lagi.'
+    );
+  } finally {
+    clearTimeout(timeout);
+    if (timer) clearInterval(timer);
+  }
 }
 
 export async function uploadToDrive(params: {

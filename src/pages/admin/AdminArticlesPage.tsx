@@ -17,7 +17,7 @@ import { ARTICLE_CATEGORIES, SITE_CONFIG } from '@/src/config/site';
 import { useDataStore } from '@/src/hooks/useDataStore';
 import { STORAGE_PATHS } from '@/src/services/firebase';
 import type { Article, PublicationStatus } from '@/src/types/models';
-import { formatDateID, slugify } from '@/src/utils/format';
+import { formatDateID, slugify, normalizeImageUrl } from '@/src/utils/format';
 
 const PAGE_SIZE = 5;
 
@@ -96,7 +96,7 @@ export function AdminArticlesPage() {
       setFormError('Isi artikel minimal 30 karakter.');
       return;
     }
-    const normalizedCover = coverImage.trim();
+    const normalizedCover = normalizeImageUrl(coverImage);
     if (normalizedCover && !/^(https?:\/\/|\/)/i.test(normalizedCover)) {
       setFormError('URL gambar sampul harus diawali dengan https://, http://, atau /.');
       return;
@@ -114,7 +114,7 @@ export function AdminArticlesPage() {
           category,
           excerpt: excerpt.trim(),
           content: content.trim(),
-          coverImage: coverImage.trim() || SITE_CONFIG.assets.literasiPemuda,
+          coverImage: normalizeImageUrl(coverImage) || SITE_CONFIG.assets.literasiPemuda,
           status,
           publishedAt,
         });
@@ -125,7 +125,7 @@ export function AdminArticlesPage() {
           category,
           excerpt: excerpt.trim(),
           content: content.trim(),
-          coverImage: coverImage.trim() || SITE_CONFIG.assets.literasiPemuda,
+          coverImage: normalizeImageUrl(coverImage) || SITE_CONFIG.assets.literasiPemuda,
           authorId: currentUser?.id ?? '',
           authorName: currentUser?.name ?? 'Pengurus',
           readTimeMinutes: Math.max(1, Math.round(content.split(/\s+/).length / 180)),
