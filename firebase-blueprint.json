@@ -1,0 +1,305 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Profil akun pengurus dan peran hak akses (RBAC). Berisi PII sehingga hanya dapat dibaca pemilik akun atau admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "administrator", "editor", "event_manager", "organization_manager"]
+        },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["name", "email", "role", "createdAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Publikasi berita, kajian, dan tulisan edukasi organisasi.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 160, "pattern": "^[a-z0-9-]+$" },
+        "excerpt": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "content": { "type": "string", "minLength": 20, "maxLength": 50000 },
+        "coverImage": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "featured": { "type": "boolean" },
+        "readTimeMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "publishedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["title", "slug", "excerpt", "content", "category", "authorId", "status", "createdAt", "updatedAt"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Agenda dan kegiatan resmi organisasi.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 160, "pattern": "^[a-z0-9-]+$" },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "description": { "type": "string", "maxLength": 20000 },
+        "location": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "startDate": { "type": "string", "format": "date-time", "maxLength": 40 },
+        "endDate": { "type": "string", "format": "date-time", "maxLength": 40 },
+        "coverImage": { "type": "string", "maxLength": 1000 },
+        "capacity": { "type": "number" },
+        "registrationStatus": { "type": "string", "enum": ["open", "closed", "full", "not_required"] },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["title", "slug", "category", "summary", "location", "startDate", "endDate", "capacity", "registrationStatus", "status", "createdAt"]
+    },
+    "EventRegistration": {
+      "title": "EventRegistration",
+      "description": "Data privat pendaftaran peserta kegiatan. Tidak pernah boleh dibaca publik.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 25 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "note": { "type": "string", "maxLength": 500 },
+        "registrationStatus": { "type": "string", "enum": ["confirmed", "pending", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["eventId", "fullName", "phone", "email", "registrationStatus", "createdAt"]
+    },
+    "Album": {
+      "title": "Album",
+      "description": "Album dokumentasi kegiatan.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "coverImage": { "type": "string", "maxLength": 1000 },
+        "date": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["title", "category", "date", "createdAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Foto atau video dokumentasi di dalam album.",
+      "type": "object",
+      "properties": {
+        "albumId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaType": { "type": "string", "enum": ["photo", "video"] },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "imageURL": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "videoURL": { "type": "string", "maxLength": 1000 },
+        "duration": { "type": "string", "maxLength": 20 },
+        "caption": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["albumId", "mediaType", "category", "imageURL", "caption", "createdAt"]
+    },
+    "OrganizationPeriod": {
+      "title": "OrganizationPeriod",
+      "description": "Periode masa khidmat kepengurusan.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "startYear": { "type": "number" },
+        "endYear": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "archived", "planned"] }
+      },
+      "required": ["name", "startYear", "endYear", "status"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Divisi atau bidang kerja dalam struktur organisasi.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "order": { "type": "number" }
+      },
+      "required": ["name", "order"]
+    },
+    "Position": {
+      "title": "Position",
+      "description": "Jabatan struktural dalam setiap divisi.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "level": { "type": "string", "enum": ["core", "head", "staff"] },
+        "order": { "type": "number" }
+      },
+      "required": ["title", "departmentId", "level", "order"]
+    },
+    "OrganizationMember": {
+      "title": "OrganizationMember",
+      "description": "Profil pengurus publik tanpa PII sensitif.",
+      "type": "object",
+      "properties": {
+        "periodId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "positionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "bio": { "type": "string", "maxLength": 800 }
+      },
+      "required": ["periodId", "name", "positionId", "departmentId"]
+    },
+    "MembershipApplication": {
+      "title": "MembershipApplication",
+      "description": "Data privat pengajuan minat keanggotaan. Tidak pernah boleh dibaca publik.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 25 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "interest": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "motivation": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "privacyConsent": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["fullName", "phone", "email", "address", "interest", "motivation", "privacyConsent", "status", "adminNotes", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Pengumuman resmi organisasi.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "content": { "type": "string", "minLength": 5, "maxLength": 5000 },
+        "publishedAt": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] }
+      },
+      "required": ["title", "content", "status"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Catatan audit append-only untuk seluruh perubahan data oleh pengurus berwenang.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "actorRole": {
+          "type": "string",
+          "enum": ["super_admin", "administrator", "editor", "event_manager", "organization_manager"]
+        },
+        "action": {
+          "type": "string",
+          "enum": ["create", "update", "delete", "status_change", "role_change", "settings_update"]
+        },
+        "resource": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "resourceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["actorId", "actorName", "actorRole", "action", "resource", "resourceId", "summary", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Pesan kontak publik yang bersifat privat bagi pengurus.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 25 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["fullName", "email", "subject", "message", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Pengaturan umum identitas dan perilaku publik situs organisasi.",
+      "type": "object",
+      "properties": {
+        "organizationName": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "shortName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 200 },
+        "supportingDescription": { "type": "string", "maxLength": 600 },
+        "address": { "type": "string", "maxLength": 300 },
+        "email": { "type": "string", "maxLength": 254 },
+        "whatsapp": { "type": "string", "maxLength": 80 },
+        "instagram": { "type": "string", "maxLength": 80 },
+        "officeHours": { "type": "string", "maxLength": 160 },
+        "registrationOpenGlobally": { "type": "boolean" },
+        "showAnnouncementBanner": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 40 }
+      },
+      "required": ["organizationName", "shortName", "registrationOpenGlobally", "showAnnouncementBanner", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "User" },
+      "description": "Profil pengguna dan peran RBAC pengurus."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "Article" },
+      "description": "Artikel, berita, dan tulisan edukasi."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "Event" },
+      "description": "Agenda dan kegiatan organisasi."
+    },
+    "/eventRegistrations/{registrationId}": {
+      "schema": { "$ref": "EventRegistration" },
+      "description": "Pendaftaran peserta kegiatan (privat)."
+    },
+    "/albums/{albumId}": {
+      "schema": { "$ref": "Album" },
+      "description": "Album dokumentasi publik."
+    },
+    "/galleryItems/{itemId}": {
+      "schema": { "$ref": "GalleryItem" },
+      "description": "Item foto dan video dokumentasi publik."
+    },
+    "/organizationPeriods/{periodId}": {
+      "schema": { "$ref": "OrganizationPeriod" },
+      "description": "Periode kepengurusan."
+    },
+    "/departments/{departmentId}": {
+      "schema": { "$ref": "Department" },
+      "description": "Divisi organisasi."
+    },
+    "/positions/{positionId}": {
+      "schema": { "$ref": "Position" },
+      "description": "Jabatan struktural organisasi."
+    },
+    "/organizationMembers/{memberId}": {
+      "schema": { "$ref": "OrganizationMember" },
+      "description": "Daftar pengurus publik."
+    },
+    "/membershipApplications/{applicationId}": {
+      "schema": { "$ref": "MembershipApplication" },
+      "description": "Pengajuan minat keanggotaan (privat)."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "Announcement" },
+      "description": "Pengumuman organisasi."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "AuditLogEntry" },
+      "description": "Log audit append-only aktivitas administratif."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "ContactMessage" },
+      "description": "Pesan formulir kontak (privat)."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "SiteSettings" },
+      "description": "Konfigurasi umum situs publik."
+    }
+  }
+}

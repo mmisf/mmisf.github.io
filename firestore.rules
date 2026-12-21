@@ -1,0 +1,518 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // HELPER FUNCTIONS (RBAC, PATH HARDENING, PAYLOAD VALIDATION)
+    // Catatan: Tinjau dan uji aturan ini menggunakan Firebase Emulator Suite
+    // sebelum di-deploy ke lingkungan produksi.
+    // -------------------------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function userDocPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function userRole() {
+      return isSignedIn() && exists(userDocPath())
+        ? get(userDocPath()).data.role
+        : null;
+    }
+
+    function isBootstrapOwner() {
+      return isSignedIn()
+        && request.auth.token.email == 'fahruladitya.work@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isSuperAdmin() {
+      return isBootstrapOwner() || userRole() == 'super_admin';
+    }
+
+    function isAdmin() {
+      return isBootstrapOwner() || userRole() in ['super_admin', 'administrator'];
+    }
+
+    function isEditor() {
+      return isBootstrapOwner() || userRole() in ['super_admin', 'administrator', 'editor'];
+    }
+
+    function isEventManager() {
+      return isBootstrapOwner() || userRole() in ['super_admin', 'administrator', 'event_manager'];
+    }
+
+    function isOrgManager() {
+      return isBootstrapOwner() || userRole() in ['super_admin', 'administrator', 'organization_manager'];
+    }
+
+    function isStaff() {
+      return isBootstrapOwner() || userRole() in [
+        'super_admin',
+        'administrator',
+        'editor',
+        'event_manager',
+        'organization_manager'
+      ];
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 5 && val.size() <= 254
+        && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidRole(val) {
+      return val in [
+        'super_admin',
+        'administrator',
+        'editor',
+        'event_manager',
+        'organization_manager'
+      ];
+    }
+
+    function isValidPubStatus(val) {
+      return val in ['draft', 'published', 'archived'];
+    }
+
+    function isValidAuditAction(val) {
+      return val in [
+        'create',
+        'update',
+        'delete',
+        'status_change',
+        'role_change',
+        'settings_update'
+      ];
+    }
+
+    function isSafeUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen
+        && (val.size() == 0 || val.matches('^(https?://|/).*'));
+    }
+
+    function isOptionalSafeUrl(data, field, maxLen) {
+      return !(field in data) || isSafeUrl(data[field], maxLen);
+    }
+
+    function isOptionalNullableDate(data, field) {
+      return !(field in data) || data[field] == null || isValidString(data[field], 10, 40);
+    }
+
+    // -------------------------------------------------------------------------
+    // ENTITY VALIDATION BLUEPRINTS
+    // -------------------------------------------------------------------------
+
+    function isValidUserPayload(data) {
+      return data.keys().hasAll(['name', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'role', 'photoURL', 'createdAt'])
+        && isValidString(data.name, 2, 120)
+        && isValidEmail(data.email)
+        && isValidRole(data.role)
+        && isOptionalSafeUrl(data, 'photoURL', 1000)
+        && isValidString(data.createdAt, 10, 40);
+    }
+
+    function isValidArticlePayload(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'excerpt', 'content', 'category',
+          'authorId', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'excerpt', 'content', 'coverImage', 'category',
+          'authorId', 'authorName', 'featured', 'readTimeMinutes',
+          'status', 'publishedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidString(data.title, 5, 200)
+        && isValidString(data.slug, 3, 160)
+        && isValidString(data.excerpt, 10, 500)
+        && isValidString(data.content, 20, 50000)
+        && isOptionalSafeUrl(data, 'coverImage', 1000)
+        && isValidString(data.category, 2, 60)
+        && isValidString(data.authorId, 1, 128)
+        && isOptionalString(data, 'authorName', 120)
+        && (!('featured' in data) || data.featured is bool)
+        && (!('readTimeMinutes' in data) || (data.readTimeMinutes is number && data.readTimeMinutes >= 1 && data.readTimeMinutes <= 180))
+        && isOptionalNullableDate(data, 'publishedAt')
+        && isValidPubStatus(data.status)
+        && isValidString(data.createdAt, 10, 40)
+        && isValidString(data.updatedAt, 10, 40);
+    }
+
+    function isValidEventPayload(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'category', 'summary', 'location',
+          'startDate', 'endDate', 'capacity', 'registrationStatus', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'category', 'summary', 'description', 'location',
+          'startDate', 'endDate', 'coverImage', 'capacity',
+          'registrationStatus', 'status', 'createdAt'
+        ])
+        && isValidString(data.title, 4, 200)
+        && isValidString(data.slug, 3, 160)
+        && isValidString(data.category, 2, 60)
+        && isValidString(data.summary, 10, 600)
+        && isOptionalString(data, 'description', 20000)
+        && isValidString(data.location, 3, 200)
+        && isValidString(data.startDate, 10, 40)
+        && isValidString(data.endDate, 10, 40)
+        && isOptionalSafeUrl(data, 'coverImage', 1000)
+        && data.capacity is number && data.capacity >= 1 && data.capacity <= 10000
+        && data.registrationStatus in ['open', 'closed', 'full', 'not_required']
+        && isValidPubStatus(data.status)
+        && isValidString(data.createdAt, 10, 40);
+    }
+
+    function isValidRegistrationPayload(data) {
+      return data.keys().hasAll(['eventId', 'fullName', 'phone', 'email', 'registrationStatus', 'createdAt'])
+        && data.keys().hasOnly(['eventId', 'fullName', 'phone', 'email', 'note', 'registrationStatus', 'createdAt'])
+        && isValidId(data.eventId)
+        && isValidString(data.fullName, 2, 120)
+        && isValidString(data.phone, 8, 25)
+        && isValidEmail(data.email)
+        && isOptionalString(data, 'note', 500)
+        && data.registrationStatus in ['confirmed', 'pending', 'cancelled']
+        && isValidString(data.createdAt, 10, 40);
+    }
+
+    function isValidAlbumPayload(data) {
+      return data.keys().hasAll(['title', 'category', 'date', 'createdAt'])
+        && data.keys().hasOnly(['title', 'category', 'description', 'coverImage', 'date', 'createdAt'])
+        && isValidString(data.title, 3, 160)
+        && isValidString(data.category, 2, 60)
+        && isOptionalString(data, 'description', 1000)
+        && isOptionalSafeUrl(data, 'coverImage', 1000)
+        && isValidString(data.date, 8, 20)
+        && isValidString(data.createdAt, 10, 40);
+    }
+
+    function isValidGalleryItemPayload(data) {
+      return data.keys().hasAll(['albumId', 'mediaType', 'category', 'imageURL', 'caption', 'createdAt'])
+        && data.keys().hasOnly(['albumId', 'mediaType', 'category', 'imageURL', 'videoURL', 'duration', 'caption', 'createdAt'])
+        && isValidId(data.albumId)
+        && data.mediaType in ['photo', 'video']
+        && isValidString(data.category, 2, 60)
+        && data.imageURL is string && data.imageURL.size() >= 1 && data.imageURL.size() <= 1000
+        && data.imageURL.matches('^(https?://|/).*')
+        && isOptionalSafeUrl(data, 'videoURL', 1000)
+        && isOptionalString(data, 'duration', 20)
+        && isValidString(data.caption, 5, 600)
+        && isValidString(data.createdAt, 10, 40);
+    }
+
+    function isValidPeriodPayload(data) {
+      return data.keys().hasAll(['name', 'startYear', 'endYear', 'status'])
+        && data.keys().hasOnly(['name', 'startYear', 'endYear', 'status'])
+        && isValidString(data.name, 3, 120)
+        && data.startYear is number && data.endYear is number
+        && data.endYear >= data.startYear
+        && data.status in ['active', 'archived', 'planned'];
+    }
+
+    function isValidMemberPayload(data) {
+      return data.keys().hasAll(['periodId', 'name', 'positionId', 'departmentId'])
+        && data.keys().hasOnly(['periodId', 'name', 'positionId', 'departmentId', 'photoURL', 'bio'])
+        && isValidId(data.periodId)
+        && isValidString(data.name, 2, 120)
+        && isValidId(data.positionId)
+        && isValidId(data.departmentId)
+        && isOptionalSafeUrl(data, 'photoURL', 1000)
+        && isOptionalString(data, 'bio', 800);
+    }
+
+    function isValidMembershipPayload(data) {
+      return data.keys().hasAll([
+          'fullName', 'phone', 'email', 'address', 'interest',
+          'motivation', 'privacyConsent', 'status', 'adminNotes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'phone', 'email', 'address', 'interest',
+          'motivation', 'privacyConsent', 'status', 'adminNotes', 'createdAt'
+        ])
+        && isValidString(data.fullName, 2, 120)
+        && isValidString(data.phone, 8, 25)
+        && isValidEmail(data.email)
+        && isValidString(data.address, 5, 400)
+        && isValidString(data.interest, 2, 120)
+        && isValidString(data.motivation, 10, 2000)
+        && data.privacyConsent == true
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.adminNotes is string && data.adminNotes.size() <= 1000
+        && isValidString(data.createdAt, 10, 40);
+    }
+
+    function isValidAnnouncementPayload(data) {
+      return data.keys().hasAll(['title', 'content', 'status'])
+        && data.keys().hasOnly(['title', 'content', 'publishedAt', 'status'])
+        && isValidString(data.title, 3, 200)
+        && isValidString(data.content, 5, 5000)
+        && isOptionalNullableDate(data, 'publishedAt')
+        && isValidPubStatus(data.status);
+    }
+
+    function isValidProgramPayload(data) {
+      return data.keys().hasAll([
+          'category', 'title', 'description', 'scheduleLabel',
+          'focusArea', 'imageURL', 'iconKey'
+        ])
+        && data.keys().hasOnly([
+          'category', 'title', 'description', 'scheduleLabel',
+          'focusArea', 'imageURL', 'iconKey'
+        ])
+        && isValidString(data.category, 2, 60)
+        && isValidString(data.title, 3, 160)
+        && isValidString(data.description, 5, 1000)
+        && isValidString(data.scheduleLabel, 2, 100)
+        && isValidString(data.focusArea, 2, 120)
+        && isSafeUrl(data.imageURL, 1000)
+        && data.iconKey in ['book', 'moon', 'heart', 'users', 'school', 'sport', 'bulb', 'community'];
+    }
+
+    function isValidSettingsPayload(data) {
+      return data.keys().hasAll([
+          'organizationName', 'shortName', 'registrationOpenGlobally',
+          'showAnnouncementBanner', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'organizationName', 'shortName', 'location', 'supportingDescription',
+          'address', 'email', 'whatsapp', 'instagram', 'officeHours',
+          'registrationOpenGlobally', 'showAnnouncementBanner', 'updatedAt'
+        ])
+        && isValidString(data.organizationName, 3, 160)
+        && isValidString(data.shortName, 2, 80)
+        && isOptionalString(data, 'location', 200)
+        && isOptionalString(data, 'supportingDescription', 600)
+        && isOptionalString(data, 'address', 300)
+        && isOptionalString(data, 'email', 254)
+        && isOptionalString(data, 'whatsapp', 80)
+        && isOptionalString(data, 'instagram', 80)
+        && isOptionalString(data, 'officeHours', 160)
+        && data.registrationOpenGlobally is bool
+        && data.showAnnouncementBanner is bool
+        && isValidString(data.updatedAt, 10, 40);
+    }
+
+    function isValidAuditLogPayload(data) {
+      return data.keys().hasAll([
+          'actorId', 'actorName', 'actorRole', 'action',
+          'resource', 'resourceId', 'summary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'actorId', 'actorName', 'actorRole', 'action',
+          'resource', 'resourceId', 'summary', 'createdAt'
+        ])
+        && data.actorId == request.auth.uid
+        && isValidString(data.actorName, 1, 120)
+        && ((isBootstrapOwner() && data.actorRole == 'super_admin') || data.actorRole == userRole())
+        && isValidAuditAction(data.action)
+        && isValidString(data.resource, 2, 80)
+        && isValidString(data.resourceId, 1, 128)
+        && isValidString(data.summary, 3, 500)
+        && isValidString(data.createdAt, 10, 40);
+    }
+
+    // -------------------------------------------------------------------------
+    // COLLECTION RULES
+    // -------------------------------------------------------------------------
+
+    // users (PII & RBAC): hanya pemilik akun atau admin; eskalasi peran dilarang.
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (
+        (isSignedIn() && request.auth.uid == userId) || isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isValidUserPayload(request.resource.data) && (
+        isSuperAdmin() ||
+        (isBootstrapOwner() && request.auth.uid == userId && request.resource.data.role == 'super_admin')
+      );
+      allow update: if isValidId(userId) && isSuperAdmin()
+        && isValidUserPayload(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isValidId(userId) && isSuperAdmin() && request.auth.uid != userId;
+    }
+
+    // articles: publik hanya dapat membaca status 'published'.
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (resource.data.status == 'published' || isEditor());
+      allow list: if resource.data.status == 'published' || isEditor();
+      allow create: if isValidId(articleId) && isEditor()
+        && isValidArticlePayload(request.resource.data)
+        && request.resource.data.authorId == request.auth.uid;
+      allow update: if isValidId(articleId) && isEditor()
+        && isValidArticlePayload(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.authorId == resource.data.authorId;
+      allow delete: if isValidId(articleId) && isEditor();
+    }
+
+    // events: publik hanya dapat membaca status 'published'.
+    match /events/{eventId} {
+      allow get: if isValidId(eventId) && (resource.data.status == 'published' || isEventManager());
+      allow list: if resource.data.status == 'published' || isEventManager();
+      allow create: if isValidId(eventId) && isEventManager() && isValidEventPayload(request.resource.data);
+      allow update: if isValidId(eventId) && isEventManager()
+        && isValidEventPayload(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isValidId(eventId) && isEventManager();
+    }
+
+    // eventRegistrations (PRIVAT): publik hanya boleh submit status 'pending'; tidak pernah publik read.
+    match /eventRegistrations/{registrationId} {
+      allow get: if isValidId(registrationId) && isEventManager();
+      allow list: if isEventManager();
+      allow create: if isValidId(registrationId)
+        && isValidRegistrationPayload(request.resource.data)
+        && request.resource.data.registrationStatus == 'pending'
+        && exists(/databases/$(database)/documents/events/$(request.resource.data.eventId))
+        && get(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.status == 'published'
+        && get(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.registrationStatus == 'open';
+      allow update: if isValidId(registrationId) && isEventManager()
+        && isValidRegistrationPayload(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isValidId(registrationId) && isEventManager();
+    }
+
+    // albums & galleryItems: baca publik, kelola admin/editor.
+    match /albums/{albumId} {
+      allow get: if isValidId(albumId);
+      allow list: if true;
+      allow create: if isValidId(albumId) && isEditor() && isValidAlbumPayload(request.resource.data);
+      allow update: if isValidId(albumId) && isEditor()
+        && isValidAlbumPayload(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isValidId(albumId) && isEditor();
+    }
+
+    match /galleryItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isValidId(itemId) && isEditor() && isValidGalleryItemPayload(request.resource.data);
+      allow update: if isValidId(itemId) && isEditor()
+        && isValidGalleryItemPayload(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isValidId(itemId) && isEditor();
+    }
+
+    // Struktur kepengurusan: baca publik, kelola organization_manager / admin.
+    match /organizationPeriods/{periodId} {
+      allow get: if isValidId(periodId);
+      allow list: if true;
+      allow create, update: if isValidId(periodId) && isOrgManager() && isValidPeriodPayload(request.resource.data);
+      allow delete: if isValidId(periodId) && isOrgManager();
+    }
+
+    match /departments/{departmentId} {
+      allow get: if isValidId(departmentId);
+      allow list: if true;
+      allow create, update: if isValidId(departmentId) && isOrgManager()
+        && request.resource.data.keys().hasAll(['name', 'order'])
+        && request.resource.data.keys().hasOnly(['name', 'description', 'order'])
+        && isValidString(request.resource.data.name, 2, 120)
+        && isOptionalString(request.resource.data, 'description', 600)
+        && request.resource.data.order is number;
+      allow delete: if isValidId(departmentId) && isOrgManager();
+    }
+
+    match /positions/{positionId} {
+      allow get: if isValidId(positionId);
+      allow list: if true;
+      allow create, update: if isValidId(positionId) && isOrgManager()
+        && request.resource.data.keys().hasAll(['title', 'departmentId', 'level', 'order'])
+        && request.resource.data.keys().hasOnly(['title', 'departmentId', 'level', 'order'])
+        && isValidString(request.resource.data.title, 2, 120)
+        && isValidId(request.resource.data.departmentId)
+        && request.resource.data.level in ['core', 'head', 'staff']
+        && request.resource.data.order is number;
+      allow delete: if isValidId(positionId) && isOrgManager();
+    }
+
+    match /organizationMembers/{memberId} {
+      allow get: if isValidId(memberId);
+      allow list: if true;
+      allow create, update: if isValidId(memberId) && isOrgManager() && isValidMemberPayload(request.resource.data);
+      allow delete: if isValidId(memberId) && isOrgManager();
+    }
+
+    // membershipApplications (PRIVAT): publik hanya boleh submit status 'pending' & adminNotes kosong.
+    match /membershipApplications/{applicationId} {
+      allow get: if isValidId(applicationId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(applicationId)
+        && isValidMembershipPayload(request.resource.data)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.adminNotes == '';
+      allow update: if isValidId(applicationId) && isAdmin()
+        && isValidMembershipPayload(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isValidId(applicationId) && isAdmin();
+    }
+
+    // announcements: publik hanya membaca 'published'.
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && (resource.data.status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isValidId(announcementId) && isAdmin() && isValidAnnouncementPayload(request.resource.data);
+      allow delete: if isValidId(announcementId) && isAdmin();
+    }
+
+    // auditLogs: append-only oleh pengurus aktif, baca hanya admin, update/delete dilarang.
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isStaff() && isValidAuditLogPayload(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // contactMessages (PRIVAT): publik boleh mengirim pesan; hanya admin boleh membaca/menghapus.
+    match /contactMessages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && request.resource.data.keys().hasAll(['fullName', 'email', 'subject', 'message', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['fullName', 'email', 'phone', 'subject', 'message', 'createdAt'])
+        && isValidString(request.resource.data.fullName, 2, 120)
+        && isValidEmail(request.resource.data.email)
+        && isOptionalString(request.resource.data, 'phone', 25)
+        && isValidString(request.resource.data.subject, 3, 160)
+        && isValidString(request.resource.data.message, 10, 3000)
+        && isValidString(request.resource.data.createdAt, 10, 40);
+      allow update: if false;
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // programs & settings: baca publik, ubah hanya admin dengan validasi skema ketat.
+    match /programs/{programId} {
+      allow get: if isValidId(programId);
+      allow list: if true;
+      allow create, update: if isValidId(programId) && isAdmin() && isValidProgramPayload(request.resource.data);
+      allow delete: if isValidId(programId) && isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isValidId(settingId) && isAdmin() && isValidSettingsPayload(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Default deny untuk semua jalur lain.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

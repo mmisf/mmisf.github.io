@@ -1,0 +1,6 @@
+{
+  "name": "Muda Mudi Islam Shihabul Fatta",
+  "description": "Platform digital resmi Muda Mudi Islam Shihabul Fatta, Sorowajan, Bantul, Daerah Istimewa Yogyakarta.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

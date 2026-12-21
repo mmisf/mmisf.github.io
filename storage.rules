@@ -1,0 +1,67 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrapOwner() {
+      return isSignedIn()
+        && request.auth.token.email == 'fahruladitya.work@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function userDocPath() {
+      return /databases/ai-studio-mudamudiislamshi-b99c56c2-bd8c-43f2-aa6c-6e221a0b4d27/documents/users/$(request.auth.uid);
+    }
+
+    function userRole() {
+      return isSignedIn() && firestore.exists(userDocPath())
+        ? firestore.get(userDocPath()).data.role
+        : null;
+    }
+
+    function isAdmin() {
+      return isBootstrapOwner() || userRole() in ['super_admin', 'administrator'];
+    }
+
+    function canManageFolder(folder) {
+      return isAdmin()
+        || (folder in ['articles', 'gallery', 'albums'] && userRole() == 'editor')
+        || (folder == 'events' && userRole() == 'event_manager')
+        || (folder == 'members' && userRole() == 'organization_manager');
+    }
+
+    function isPublicFolder(folder) {
+      return folder in ['articles', 'events', 'gallery', 'albums', 'members'];
+    }
+
+    function isSafeFileName(fileName) {
+      return fileName.size() >= 1 && fileName.size() <= 128
+        && fileName.matches('^[a-zA-Z0-9._\\-]+$');
+    }
+
+    function isValidImage() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    match /{folder}/{fileName} {
+      allow read: if isPublicFolder(folder) && isSafeFileName(fileName);
+      allow create, update: if isPublicFolder(folder)
+        && isSafeFileName(fileName)
+        && canManageFolder(folder)
+        && isValidImage();
+      allow delete: if isPublicFolder(folder)
+        && isSafeFileName(fileName)
+        && canManageFolder(folder);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
