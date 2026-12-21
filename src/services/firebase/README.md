@@ -10,7 +10,7 @@ Aplikasi membaca konfigurasi publik dari `firebase-applet-config.json` (dengan d
 - `src/services/firebase/app.ts` — inisialisasi lazy `FirebaseApp`, `Auth`, `Firestore` (dengan named database ID), `Storage`, dan pemeriksaan konektivitas `testFirestoreConnection()`.
 - `src/services/firebase/authService.ts` — autentikasi Google Sign-In (`signInWithPopup`) & email/kata sandi, pengamat status auth, pembacaan peran RBAC dari `users/{uid}`, serta pemetaan pesan kesalahan Bahasa Indonesia.
 - `src/services/firebase/firestoreService.ts` — operasi CRUD Cloud Firestore berbatas `limit(...)`, penanganan kesalahan terstruktur (`OperationType` / `FirestoreErrorInfo` / `handleFirestoreError`), serta penulis `auditLogs`.
-- `src/services/firebase/storageService.ts` — unggah media ke Firebase Storage dengan validasi tipe MIME (`JPG`, `PNG`, `WebP`) dan batas ukuran (`5 MB`), pelaporan progres, serta penghapusan berkas.
+- `src/services/firebase/storageService.ts` — unggah media ke Firebase Storage dengan validasi tipe MIME (`JPG`, `PNG`, `WebP`) dan batas ukuran (35 MB untuk Google Drive, 5 MB untuk Firebase Storage; lihat `src/config/media.ts`), pelaporan progres, serta penghapusan berkas.
 - `src/services/firebase/repositories.ts` — implementasi lengkap `IRepositoryBundle` menggunakan Cloud Firestore dengan pembatasan kueri berbasis peran (`setActiveFirebaseRole`).
 - `src/contexts/AuthContext.tsx` — manajemen status autentikasi (`authReady`, `authLoading`, `authError`, `currentUser`) yang mendukung mode Firebase Auth maupun mode pratinjau lokal.
 - `firebase-blueprint.json` — cetak biru skema seluruh koleksi Firestore.

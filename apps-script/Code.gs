@@ -10,7 +10,7 @@
  *      sehingga firestore.rules tetap berlaku.
  *   4. Hanya pengurus AKTIF dengan peran yang berwenang atas folder tujuan yang boleh
  *      mengunggah/menghapus (sama dengan aturan storage.rules).
- *   5. Isi berkas dicek (JPG/PNG/WebP asli, maks 5 MB) sebelum disimpan.
+ *   5. Isi berkas dicek (JPG/PNG/WebP asli, maks 35 MB) sebelum disimpan.
  *
  * Tidak ada rahasia di file ini: API key Firebase web memang publik.
  * Cara pasang: lihat bagian "Upload gambar ke Google Drive" di README.md.
@@ -22,7 +22,9 @@ var CONFIG = {
   DATABASE_ID: 'ai-studio-mudamudiislamshi-b99c56c2-bd8c-43f2-aa6c-6e221a0b4d27',
   BOOTSTRAP_OWNER_EMAIL: 'fahruladitya.work@gmail.com',
   ROOT_FOLDER_NAME: 'MMISF Website Media',
-  MAX_BYTES: 5 * 1024 * 1024,
+  // 35 MB: batas teknis Apps Script (±50 MB per permintaan; base64 menambah ±33%).
+  // Harus sama dengan DRIVE_MAX_UPLOAD_MB di src/config/media.ts.
+  MAX_BYTES: 35 * 1024 * 1024,
   ALLOWED_MIME: ['image/jpeg', 'image/png', 'image/webp'],
   FOLDERS: ['articles', 'events', 'gallery', 'albums', 'members'],
   ROLES: ['super_admin', 'administrator', 'editor', 'event_manager', 'organization_manager'],
@@ -147,13 +149,13 @@ function handleUpload_(actor, body) {
   }
   // Tolak lebih awal sebelum decode bila jelas melebihi batas (base64 ≈ 4/3 ukuran asli).
   if (body.data.length > Math.ceil(CONFIG.MAX_BYTES * 4 / 3) + 8) {
-    throw httpError_('too_large', 'Ukuran berkas melebihi batas maksimal 5 MB.');
+    throw httpError_('too_large', 'Ukuran berkas melebihi batas maksimal ' + (CONFIG.MAX_BYTES / 1048576) + ' MB.');
   }
 
   var bytes = Utilities.base64Decode(body.data);
   if (bytes.length === 0) throw httpError_('bad_request', 'Isi berkas kosong.');
   if (bytes.length > CONFIG.MAX_BYTES) {
-    throw httpError_('too_large', 'Ukuran berkas melebihi batas maksimal 5 MB.');
+    throw httpError_('too_large', 'Ukuran berkas melebihi batas maksimal ' + (CONFIG.MAX_BYTES / 1048576) + ' MB.');
   }
   if (detectImageMime_(bytes) !== mimeType) {
     throw httpError_('bad_request', 'Isi berkas bukan gambar JPG/PNG/WebP yang valid.');

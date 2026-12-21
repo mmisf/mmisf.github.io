@@ -12,7 +12,8 @@
  *
  * Bila dikosongkan, upload memakai Firebase Storage (perlu paket Blaze).
  */
-const DRIVE_UPLOAD_URL = '';
+const DRIVE_UPLOAD_URL =
+  'https://script.google.com/macros/s/AKfycbxLYVMSadI2NHbDtFyCODgqIUylTzOORow3g_pErptwg6YqI4dvaDuVc7255ofBiFApJA/exec';
 
 export const MEDIA_CONFIG = {
   driveUploadUrl: ((import.meta.env.VITE_DRIVE_UPLOAD_URL as string | undefined) ?? '').trim() || DRIVE_UPLOAD_URL,
@@ -22,4 +23,18 @@ export type MediaProvider = 'drive' | 'firebase-storage';
 
 export function getMediaProvider(): MediaProvider {
   return MEDIA_CONFIG.driveUploadUrl ? 'drive' : 'firebase-storage';
+}
+
+/**
+ * Batas ukuran berkas per upload (MB).
+ * - Google Drive via Apps Script: 35 MB. Ini batas teknis, bukan aturan aplikasi:
+ *   Apps Script menerima maksimal ±50 MB per permintaan, dan base64 menambah ±33%.
+ *   Harus sama dengan MAX_BYTES di apps-script/Code.gs.
+ * - Firebase Storage: 5 MB (mengikuti storage.rules).
+ */
+export const DRIVE_MAX_UPLOAD_MB = 35;
+export const FIREBASE_STORAGE_MAX_UPLOAD_MB = 5;
+
+export function getMaxUploadMB(): number {
+  return getMediaProvider() === 'drive' ? DRIVE_MAX_UPLOAD_MB : FIREBASE_STORAGE_MAX_UPLOAD_MB;
 }

@@ -17,6 +17,7 @@ import { Pagination } from '@/src/components/ui/Pagination';
 import { GALLERY_CATEGORIES, SITE_CONFIG } from '@/src/config/site';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useDataStore } from '@/src/hooks/useDataStore';
+import { getMaxUploadMB } from '@/src/config/media';
 import { STORAGE_PATHS, uploadMediaFile, validateUploadFile } from '@/src/services/firebase';
 import type { Album, GalleryItem, GalleryMediaType } from '@/src/types/models';
 import { formatDateID } from '@/src/utils/format';
@@ -896,10 +897,10 @@ export function AdminGalleryPage() {
               <label className="block text-xs font-medium text-[#292D29] mb-1">
                 {itemMediaType === 'video'
                   ? isFirebaseMode
-                    ? 'Unggah Thumbnail Video (JPG/PNG/WebP, maks 5 MB)'
+                    ? `Unggah Thumbnail Video (JPG/PNG/WebP, maks ${getMaxUploadMB()} MB)`
                     : 'Unggah Thumbnail Video (Pratinjau Lokal)'
                   : isFirebaseMode
-                  ? 'Unggah Gambar (JPG/PNG/WebP, maks 5 MB)'
+                  ? `Unggah Gambar (JPG/PNG/WebP, maks ${getMaxUploadMB()} MB)`
                   : 'Unggah Berkas Gambar (Pratinjau Lokal)'}
               </label>
               <label className="flex items-center justify-center gap-2 border border-dashed border-[#D6CEBE] bg-[#FAF8F3] rounded-md py-3 px-4 text-xs font-medium text-[#174D38] hover:border-[#174D38] transition-colors cursor-pointer">

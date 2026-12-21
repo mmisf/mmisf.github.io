@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { IconPhotoUp } from '@tabler/icons-react';
+import { getMaxUploadMB } from '@/src/config/media';
 import { uploadMediaFile, validateUploadFile, type StorageFolder } from '@/src/services/firebase';
 
 interface ImageUploadFieldProps {
@@ -92,7 +93,7 @@ export function ImageUploadField({
           {error}
         </p>
       ) : (
-        <p className="mt-1 text-[11px] text-[#565B56]">JPG, PNG, atau WebP, maksimal 5 MB.</p>
+        <p className="mt-1 text-[11px] text-[#565B56]">JPG, PNG, atau WebP, maksimal {getMaxUploadMB()} MB.</p>
       )}
       {value && /^(https?:\/\/|\/|data:image\/)/.test(value) && (
         <img

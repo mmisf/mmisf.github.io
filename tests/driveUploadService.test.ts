@@ -22,3 +22,19 @@ describe('driveUploadService', () => {
     expect(await fileToBase64(new Blob([bytes]))).toBe(Buffer.from(bytes).toString('base64'));
   });
 });
+
+describe('batas ukuran upload', () => {
+  it('Drive: 35 MB, konsisten dengan apps-script/Code.gs', async () => {
+    const { DRIVE_MAX_UPLOAD_MB } = await import('@/src/config/media');
+    const { readFileSync } = await import('node:fs');
+    const gs = readFileSync('apps-script/Code.gs', 'utf8');
+    const m = gs.match(/MAX_BYTES:\s*(\d+)\s*\*\s*1024\s*\*\s*1024/);
+    expect(Number(m?.[1])).toBe(DRIVE_MAX_UPLOAD_MB);
+  });
+  it('validasi klien menerima 20 MB dan menolak di atas batas', async () => {
+    const { validateUploadFile } = await import('@/src/services/firebase/storageService');
+    const fake = (mb: number) => ({ type: 'image/jpeg', size: mb * 1024 * 1024 }) as File;
+    expect(validateUploadFile(fake(20))).toBeNull();
+    expect(validateUploadFile(fake(36))).toMatch(/35 MB/);
+  });
+});

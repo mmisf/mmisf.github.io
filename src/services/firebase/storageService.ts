@@ -5,7 +5,7 @@ import {
   uploadBytesResumable,
   type UploadTaskSnapshot,
 } from 'firebase/storage';
-import { getMediaProvider, MEDIA_CONFIG } from '@/src/config/media';
+import { getMaxUploadMB, getMediaProvider, MEDIA_CONFIG } from '@/src/config/media';
 import { getFirebaseServices } from '@/src/services/firebase/app';
 import { isFirebaseConfigured, STORAGE_PATHS } from '@/src/services/firebase/config';
 import {
@@ -32,7 +32,6 @@ export interface UploadOptions {
   onProgress?: (percent: number) => void;
 }
 
-const DEFAULT_MAX_SIZE_MB = 5;
 const DEFAULT_ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 
 function sanitizeFileName(name: string): string {
@@ -46,7 +45,7 @@ function sanitizeFileName(name: string): string {
 
 export function validateUploadFile(
   file: File,
-  maxSizeMB = DEFAULT_MAX_SIZE_MB,
+  maxSizeMB = getMaxUploadMB(),
   allowedMimePrefixes = DEFAULT_ALLOWED_MIME
 ): string | null {
   if (!allowedMimePrefixes.includes(file.type)) {

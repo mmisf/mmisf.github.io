@@ -213,9 +213,15 @@ describe('Apps Script: validasi berkas & hasil', () => {
     expect(upload('gallery', Buffer.from('<script>alert(1)</script>'), 'image/png').code).toBe('bad_request');
     expect(upload('gallery', PNG, 'image/png').ok).toBe(true);
   });
-  it('menolak berkas lebih dari 5 MB', () => {
-    const big = Buffer.concat([JPEG, Buffer.alloc(5 * 1024 * 1024)]);
-    expect(upload('gallery', big).code).toBe('too_large');
+  it('menerima berkas besar hingga 35 MB (dulu dibatasi 5 MB)', () => {
+    const tenMB = Buffer.concat([JPEG, Buffer.alloc(10 * 1024 * 1024)]);
+    expect(upload('gallery', tenMB)).toMatchObject({ ok: true, sizeBytes: tenMB.length });
+  });
+  it('menolak berkas di atas batas teknis 35 MB dengan pesan yang jelas', () => {
+    const big = Buffer.concat([JPEG, Buffer.alloc(35 * 1024 * 1024)]);
+    const res = upload('gallery', big);
+    expect(res.code).toBe('too_large');
+    expect(res.error).toContain('35 MB');
   });
 });
 

@@ -59,7 +59,7 @@ Setiap upload tetap aman:
 - Script memeriksa token login Firebase pengirim.
 - Script membaca profil pengurus dengan token itu, sehingga `firestore.rules` tetap berlaku.
 - Hanya pengurus **aktif** dengan peran yang berwenang atas folder tujuan yang boleh mengunggah atau menghapus (aturannya sama dengan `storage.rules`).
-- Isi berkas dicek benar-benar JPG/PNG/WebP, dengan ukuran maksimal 5 MB.
+- Isi berkas dicek benar-benar JPG/PNG/WebP, dengan ukuran maksimal 35 MB (batas teknis Apps Script).
 
 ### Pemasangan (sekali saja)
 
