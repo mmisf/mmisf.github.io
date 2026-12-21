@@ -95,3 +95,15 @@ describe('normalizeImageUrl', () => {
     expect(normalizeImageUrl(undefined)).toBe('');
   });
 });
+
+describe('imageCandidates', () => {
+  it('gambar Drive punya alamat cadangan; gambar lain tidak', async () => {
+    const { imageCandidates } = await import('@/src/utils/format');
+    expect(imageCandidates('https://drive.google.com/file/d/Abc_123456789/view')).toEqual([
+      'https://lh3.googleusercontent.com/d/Abc_123456789',
+      'https://drive.google.com/thumbnail?id=Abc_123456789&sz=w2000',
+    ]);
+    expect(imageCandidates('/src/assets/a.jpg')).toEqual(['/src/assets/a.jpg']);
+    expect(imageCandidates('')).toEqual([]);
+  });
+});

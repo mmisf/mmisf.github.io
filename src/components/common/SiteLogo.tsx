@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrandMark } from '@/src/components/common/BrandMark';
 import { usePageContent, useSiteIdentity } from '@/src/hooks/useSiteContent';
-import { normalizeImageUrl } from '@/src/utils/format';
+import { useDataStoreOptional } from '@/src/hooks/useDataStore';
+import { imageCandidates } from '@/src/utils/format';
 
 interface SiteLogoProps {
   /** 'light' = untuk latar gelap (Footer, sidebar admin); 'forest' = untuk latar terang. */
@@ -20,12 +21,21 @@ interface SiteLogoProps {
 export function SiteLogo({ variant = 'forest', size = 32, withName = false, nameClassName = '' }: SiteLogoProps) {
   const branding = usePageContent('branding');
   const identity = useSiteIdentity();
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  // Di luar DataProvider (mis. pengujian) dianggap siap.
+  const ready = useDataStoreOptional()?.siteContentReady ?? true;
 
   const raw = variant === 'light' ? branding.logoImageDark || branding.logoImage : branding.logoImage;
-  const src = raw.trim() ? normalizeImageUrl(raw) : '';
-  const useImage = Boolean(src) && failedSrc !== src;
+  const candidates = imageCandidates(raw);
+  const [index, setIndex] = useState(0);
+  useEffect(() => setIndex(0), [raw]);
+  const src = candidates[index];
+  const useImage = Boolean(src);
   const showName = withName && branding.showNameWithLogo !== 'false';
+
+  if (!ready) {
+    // Konten belum siap: tempat kosong seukuran logo, agar logo bawaan tidak berkedip.
+    return <span aria-hidden="true" style={{ display: 'inline-block', width: size, height: size }} />;
+  }
 
   return (
     <>
@@ -36,7 +46,7 @@ export function SiteLogo({ variant = 'forest', size = 32, withName = false, name
           style={{ height: size, width: 'auto', maxWidth: size * 5 }}
           className="object-contain shrink-0"
           referrerPolicy="no-referrer"
-          onError={() => setFailedSrc(src)}
+          onError={() => setIndex((i) => i + 1)}
         />
       ) : (
         <BrandMark variant={variant} size={size} />

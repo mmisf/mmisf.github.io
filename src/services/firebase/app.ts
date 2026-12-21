@@ -1,5 +1,12 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
+import {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  getAuth,
+  indexedDBLocalPersistence,
+  initializeAuth,
+  type Auth,
+} from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore, type Firestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 import {
@@ -37,7 +44,18 @@ export function getFirebaseServices(): FirebaseServices {
 
   const config = getFirebaseClientConfig();
   const app = getApps().length > 0 ? getApp() : initializeApp(config);
-  const auth = getAuth(app);
+  // initializeAuth TANPA popupRedirectResolver: iframe login Google (firebaseapp.com /
+  // apis.google.com) tidak dimuat untuk setiap pengunjung. Iframe itu sering diblokir
+  // Safari ("Advanced Privacy Protection") dan memicu peringatan. Resolver baru dipakai
+  // saat tombol "Masuk dengan Google" diklik (lihat authService.signInWithGoogleFirebase).
+  let auth: Auth;
+  try {
+    auth = initializeAuth(app, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+    });
+  } catch {
+    auth = getAuth(app); // sudah diinisialisasi sebelumnya (mis. hot reload)
+  }
   const db = config.firestoreDatabaseId
     ? getFirestore(app, config.firestoreDatabaseId)
     : getFirestore(app);

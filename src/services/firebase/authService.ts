@@ -6,6 +6,7 @@ import {
   sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
+  browserPopupRedirectResolver,
   signInWithPopup,
   signOut,
   type Unsubscribe,
@@ -256,7 +257,7 @@ export async function signInWithGoogleFirebase(): Promise<FirebaseAuthUser> {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   try {
-    const cred = await signInWithPopup(auth, provider);
+    const cred = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
     return cred.user;
   } catch (error) {
     throw new Error(mapFirebaseAuthError(error));

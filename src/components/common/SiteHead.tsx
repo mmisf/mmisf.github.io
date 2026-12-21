@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useDataStoreOptional } from '@/src/hooks/useDataStore';
 import { usePageContent } from '@/src/hooks/useSiteContent';
 import { normalizeImageUrl } from '@/src/utils/format';
 
@@ -29,20 +30,22 @@ function setMeta(name: string, content: string) {
 /** Memperbarui judul tab, deskripsi, dan favicon sesuai Konten Halaman → Logo & Ikon. */
 export function SiteHead() {
   const branding = usePageContent('branding');
+  const ready = useDataStoreOptional()?.siteContentReady ?? true;
 
   useEffect(() => {
-    document.title = branding.siteTitle;
-  }, [branding.siteTitle]);
+    if (ready) document.title = branding.siteTitle;
+  }, [ready, branding.siteTitle]);
 
   useEffect(() => {
     if (branding.siteDescription.trim()) setMeta('description', branding.siteDescription);
   }, [branding.siteDescription]);
 
   useEffect(() => {
+    if (!ready) return;
     const href = branding.favicon.trim() ? normalizeImageUrl(branding.favicon) : DEFAULT_FAVICON;
     setLink('icon', href);
     setLink('apple-touch-icon', href);
-  }, [branding.favicon]);
+  }, [ready, branding.favicon]);
 
   return null;
 }

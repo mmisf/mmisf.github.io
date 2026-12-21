@@ -95,3 +95,15 @@ export function normalizeImageUrl(url: string | null | undefined): string {
     value.match(/^https?:\/\/docs\.google\.com\/uc\?(?:[^#]*&)?id=([A-Za-z0-9_-]{10,})/);
   return m ? `https://lh3.googleusercontent.com/d/${m[1]}` : value;
 }
+
+/**
+ * Daftar alamat gambar untuk dicoba berurutan. Untuk gambar Google Drive, alamat cadangan
+ * `drive.google.com/thumbnail` dicoba bila `lh3.googleusercontent.com` gagal dimuat
+ * (mis. diblokir pengaturan privasi browser).
+ */
+export function imageCandidates(url: string | null | undefined): string[] {
+  const primary = normalizeImageUrl(url);
+  if (!primary) return [];
+  const m = primary.match(/^https:\/\/lh3\.googleusercontent\.com\/d\/([A-Za-z0-9_-]+)/);
+  return m ? [primary, `https://drive.google.com/thumbnail?id=${m[1]}&sz=w2000`] : [primary];
+}

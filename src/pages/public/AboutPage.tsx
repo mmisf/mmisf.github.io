@@ -3,11 +3,13 @@ import { IconCircleArrowRightFilled, IconMapPinFilled } from '@tabler/icons-reac
 import { ImageWithFallback } from '@/src/components/common/ImageWithFallback';
 import { PreviewDataNotice } from '@/src/components/common/StateViews';
 import { splitLines } from '@/src/config/pageContent';
+import { useDataStore } from '@/src/hooks/useDataStore';
 import { usePageContent, useSiteIdentity } from '@/src/hooks/useSiteContent';
 
 export function AboutPage() {
   const c = usePageContent('about');
   const identity = useSiteIdentity();
+  const { siteContentReady } = useDataStore();
   const objectives = [1, 2, 3, 4]
     .map((n) => ({ n, title: c[`objective${n}Title`], text: c[`objective${n}Text`] }))
     .filter((o) => o.title.trim());
@@ -55,6 +57,7 @@ export function AboutPage() {
                 <ImageWithFallback
                   src={c.image}
                   alt={c.imageAlt}
+                  pending={!siteContentReady}
                   className="w-full h-full"
                 />
               </div>

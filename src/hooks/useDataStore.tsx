@@ -29,6 +29,8 @@ import type {
   UserStatus,
 } from '@/src/types/models';
 import { HOMEPAGE_DOC_ID, mergeHomepageContent } from '@/src/config/homepage';
+import { getFirebaseClientConfig, isFirebaseConfigured } from '@/src/services/firebase/config';
+import { readSiteContentCache, writeSiteContentCache } from '@/src/services/siteContentCache';
 import { isUpcomingEvent } from '@/src/utils/format';
 
 export interface ToastItem {
@@ -62,6 +64,11 @@ interface DataContextValue {
   homepageContent: HomepageContent;
   /** Konten tersimpan per halaman (mentah). Pakai usePageContent() untuk nilai siap tampil. */
   pageContents: Record<string, Record<string, unknown>>;
+  /**
+   * true bila konten publik (pengaturan, Beranda, konten halaman, logo) sudah tersedia —
+   * dari cache browser atau Firestore — atau batas waktu tunggu habis.
+   */
+  siteContentReady: boolean;
   auditLogs: AuditLogEntry[];
   dataSource: DataSourceMode;
   metrics: DashboardMetrics;
@@ -171,11 +178,22 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [users, setUsers] = useState<User[]>([]);
   const [registrationRequests, setRegistrationRequests] = useState<RegistrationRequest[]>([]);
   const [contacts, setContacts] = useState<ContactMessage[]>([]);
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [homepageContent, setHomepageContent] = useState<HomepageContent>(() =>
-    mergeHomepageContent(null)
+  // Cache konten publik di browser: dipakai sebagai isi awal agar refresh langsung
+  // menampilkan logo/gambar/teks terbaru tanpa kedipan isi bawaan.
+  const cacheScope = useMemo(
+    () => `${dataSource}:${isFirebaseConfigured ? getFirebaseClientConfig().projectId : 'local'}`,
+    [dataSource]
   );
-  const [pageContents, setPageContents] = useState<Record<string, Record<string, unknown>>>({});
+  const [initialCache] = useState(() => readSiteContentCache(cacheScope));
+  const [settings, setSettings] = useState<SiteSettings | null>(initialCache?.settings ?? null);
+  const [homepageContent, setHomepageContent] = useState<HomepageContent>(() =>
+    mergeHomepageContent(initialCache?.homepage)
+  );
+  const [pageContents, setPageContents] = useState<Record<string, Record<string, unknown>>>(
+    () => initialCache?.pages ?? {}
+  );
+  const [siteContentReady, setSiteContentReady] = useState<boolean>(Boolean(initialCache));
+  const [siteContentFresh, setSiteContentFresh] = useState(false);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -264,18 +282,6 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         repos.settings.get(),
       ]);
 
-      // Isi Beranda dimuat terpisah: bila gagal (mis. aturan belum di-deploy), pakai isi bawaan
-      // agar seluruh situs tetap tampil.
-      try {
-        setHomepageContent(mergeHomepageContent(await repos.siteContent.getHomepage()));
-      } catch {
-        setHomepageContent(mergeHomepageContent(null));
-      }
-      try {
-        setPageContents(await repos.siteContent.getPages());
-      } catch {
-        setPageContents({});
-      }
 
       setArticles(nextArticles);
       setEvents(nextEvents);
@@ -335,6 +341,51 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     void loadAll();
   }, [authReady, loadAll]);
 
+  // Konten publik (pengaturan, Beranda, konten halaman, logo) dimuat SENDIRI dan PALING AWAL:
+  // tidak menunggu login maupun data lain, sehingga satu koleksi yang gagal dimuat tidak
+  // membuat logo/gambar kembali ke bawaan. Dicoba ulang otomatis bila gagal.
+  useEffect(() => {
+    let cancelled = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    // Jangan menunggu selamanya: setelah 4 detik tampilkan apa yang ada (cache/bawaan).
+    timers.push(setTimeout(() => !cancelled && setSiteContentReady(true), 4000));
+
+    const attempt = async (n: number) => {
+      const [s, h, p] = await Promise.allSettled([
+        repos.settings.get(),
+        repos.siteContent.getHomepage(),
+        repos.siteContent.getPages(),
+      ]);
+      if (cancelled) return;
+      if (s.status === 'fulfilled') setSettings(s.value);
+      if (h.status === 'fulfilled') setHomepageContent(mergeHomepageContent(h.value));
+      if (p.status === 'fulfilled') setPageContents(p.value);
+      const allOk = s.status === 'fulfilled' && h.status === 'fulfilled' && p.status === 'fulfilled';
+      if (allOk) {
+        setSiteContentFresh(true);
+        setSiteContentReady(true);
+        return;
+      }
+      if (n < 3) {
+        timers.push(setTimeout(() => void attempt(n + 1), n === 1 ? 1500 : 4000));
+      } else {
+        setSiteContentReady(true);
+        console.warn('[konten] Gagal memuat sebagian konten situs dari Firestore; memakai cache/bawaan.', { s, h, p });
+      }
+    };
+    void attempt(1);
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [repos]);
+
+  // Simpan salinan terbaru ke cache browser setelah data segar didapat atau disimpan.
+  useEffect(() => {
+    if (!siteContentFresh) return;
+    writeSiteContentCache(cacheScope, { settings, homepage: homepageContent, pages: pageContents });
+  }, [siteContentFresh, cacheScope, settings, homepageContent, pageContents]);
+
   const signInPreview = useCallback(
     (role: UserRole) => {
       authSignInPreview(role, users);
@@ -389,6 +440,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       settings,
       homepageContent,
       pageContents,
+      siteContentReady,
       auditLogs,
       dataSource,
       metrics,
@@ -682,6 +734,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         }
         const saved = await repos.siteContent.saveHomepage(content);
         setHomepageContent(mergeHomepageContent(saved));
+        setSiteContentFresh(true);
         await appendAudit('settings_update', 'siteContent', HOMEPAGE_DOC_ID, 'Memperbarui tampilan Beranda.');
         notify(
           isFirebaseMode
@@ -695,12 +748,14 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         }
         const saved = await repos.siteContent.savePage(pageId, values);
         setPageContents((prev) => ({ ...prev, [pageId]: saved }));
+        setSiteContentFresh(true);
         await appendAudit('settings_update', 'siteContent', pageId, `Memperbarui konten halaman ${pageId}.`);
         notify(isFirebaseMode ? 'Konten halaman berhasil disimpan.' : 'Konten halaman disimpan (mode pratinjau).');
       },
       updateSettings: async (patch) => {
         const next = await repos.settings.update(patch);
         setSettings(next);
+        setSiteContentFresh(true);
         notify(
           isFirebaseMode
             ? 'Pengaturan umum berhasil disimpan.'
@@ -730,6 +785,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       settings,
       homepageContent,
       pageContents,
+      siteContentReady,
       auditLogs,
       dataSource,
       isFirebaseMode,

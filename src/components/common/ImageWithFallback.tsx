@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IconPhotoFilled } from '@tabler/icons-react';
-import { normalizeImageUrl } from '@/src/utils/format';
+import { imageCandidates } from '@/src/utils/format';
 
 interface ImageWithFallbackProps {
   src: string;
@@ -8,6 +8,8 @@ interface ImageWithFallbackProps {
   className?: string;
   aspectClassName?: string;
   loading?: 'lazy' | 'eager';
+  /** true selama konten belum siap: tampilkan blok kosong, bukan gambar bawaan. */
+  pending?: boolean;
 }
 
 export function ImageWithFallback({
@@ -16,8 +18,21 @@ export function ImageWithFallback({
   className = '',
   aspectClassName,
   loading = 'lazy',
+  pending = false,
 }: ImageWithFallbackProps) {
-  const [failed, setFailed] = useState(false);
+  const candidates = imageCandidates(src);
+  const [index, setIndex] = useState(0);
+  useEffect(() => setIndex(0), [src]);
+  const failed = index >= candidates.length;
+
+  if (pending) {
+    return (
+      <div
+        className={`bg-[#EBE5D8] animate-pulse ${aspectClassName ?? 'w-full h-full'} ${className}`}
+        aria-hidden="true"
+      />
+    );
+  }
 
   if (!src || failed) {
     return (
@@ -38,11 +53,11 @@ export function ImageWithFallback({
 
   return (
     <img
-      src={normalizeImageUrl(src)}
+      src={candidates[index]}
       alt={alt}
       loading={loading}
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() => setIndex((i) => i + 1)}
       className={`object-cover ${className}`}
     />
   );

@@ -44,8 +44,17 @@ function ProgramIcon({ iconKey }: { iconKey: string }) {
 }
 
 export function HomePage() {
-  const { articles, events, programs, galleryItems, announcements, albums, loading, homepageContent } =
-    useDataStore();
+  const {
+    articles,
+    events,
+    programs,
+    galleryItems,
+    announcements,
+    albums,
+    loading,
+    homepageContent,
+    siteContentReady,
+  } = useDataStore();
   const content = homepageContent;
   const identity = useSiteIdentity();
 
@@ -100,6 +109,7 @@ export function HomePage() {
                 <ImageWithFallback
                   src={content.heroImage}
                   alt={content.heroImageAlt}
+                  pending={!siteContentReady}
                   loading="eager"
                   className="w-full h-full"
                 />
