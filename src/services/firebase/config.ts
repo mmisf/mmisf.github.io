@@ -111,6 +111,7 @@ export const activeDataSource: DataSourceMode =
  */
 export const FIRESTORE_COLLECTIONS = {
   users: 'users',
+  registrationRequests: 'registrationRequests',
   articles: 'articles',
   events: 'events',
   eventRegistrations: 'eventRegistrations',

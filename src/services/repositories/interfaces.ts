@@ -14,7 +14,10 @@ import type {
   Position,
   ProgramItem,
   SiteSettings,
+  RegistrationRequest,
   User,
+  UserRegistrationInput,
+  UserStatus,
 } from '@/src/types/models';
 
 /**
@@ -105,10 +108,18 @@ export interface IProgramRepository {
 
 export interface IUserRepository {
   getAll(): Promise<User[]>;
-  create(input: Omit<User, 'id' | 'createdAt'>): Promise<User>;
+  /**
+   * Mendaftarkan UID Firebase Authentication yang sudah ada sebagai pengurus.
+   * Dokumen dibuat di `users/{uid}` (ID dokumen = UID) dan permintaan pendaftaran
+   * terkait dihapus dalam satu batch. Hanya Super Admin (ditegakkan firestore.rules).
+   */
+  register(uid: string, input: UserRegistrationInput): Promise<User>;
   update(id: string, patch: Partial<User>): Promise<User>;
   updateRole(id: string, role: User['role']): Promise<User>;
+  setStatus(id: string, status: UserStatus): Promise<User>;
   remove(id: string): Promise<void>;
+  getRegistrationRequests(): Promise<RegistrationRequest[]>;
+  dismissRegistrationRequest(uid: string): Promise<void>;
 }
 
 export interface IContactRepository {

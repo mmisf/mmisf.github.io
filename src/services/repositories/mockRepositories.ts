@@ -32,6 +32,7 @@ import type {
   Position,
   ProgramItem,
   SiteSettings,
+  RegistrationRequest,
   User,
 } from '@/src/types/models';
 import { generateId } from '@/src/utils/format';
@@ -58,6 +59,18 @@ export function createMockRepositoryBundle(): IRepositoryBundle {
   let announcements: Announcement[] = [...seedAnnouncements];
   const programs: ProgramItem[] = [...seedPrograms];
   let users: User[] = [...seedUsers];
+  // Contoh permintaan pendaftaran agar alur Super Admin dapat dicoba di mode pratinjau.
+  let registrationRequests: RegistrationRequest[] = [
+    {
+      id: 'previewPendingUid0001',
+      uid: 'previewPendingUid0001',
+      email: 'calon.pengurus@contoh-lokal.id',
+      name: '[Calon Pengurus — Contoh]',
+      photoURL: '',
+      emailVerified: true,
+      createdAt: '2026-12-20T09:30:00.000Z',
+    },
+  ];
   let contacts: ContactMessage[] = [...seedContactMessages];
   let settings: SiteSettings = {
     organizationName: SITE_CONFIG.name,
@@ -365,21 +378,33 @@ export function createMockRepositoryBundle(): IRepositoryBundle {
     },
 
     users: {
-      getAll: () => delay([...users]),
-      create: (input) => {
+      getAll: () => delay(users.map((u) => ({ ...u, uid: u.id, status: u.status ?? 'active' }))),
+      register: (uid, input) => {
+        const cleanUid = uid.trim();
+        if (!/^[A-Za-z0-9_-]{6,128}$/.test(cleanUid)) {
+          return Promise.reject(new Error('UID Firebase Authentication tidak valid.'));
+        }
+        if (users.some((u) => u.id === cleanUid)) {
+          return Promise.reject(
+            new Error('UID ini sudah terdaftar sebagai pengurus. Gunakan menu sunting.')
+          );
+        }
         const item: User = {
           ...input,
-          id: generateId('usr'),
+          id: cleanUid,
+          uid: cleanUid,
           createdAt: new Date().toISOString(),
         };
         users = [item, ...users];
+        registrationRequests = registrationRequests.filter((r) => r.uid !== cleanUid);
         return delay(item);
       },
       update: (id, patch) => {
+        const { id: _id, uid: _uid, createdAt: _createdAt, ...rest } = patch;
         let updated: User | undefined;
         users = users.map((u) => {
           if (u.id !== id) return u;
-          updated = { ...u, ...patch };
+          updated = { ...u, ...rest, updatedAt: new Date().toISOString() };
           return updated;
         });
         if (!updated) return Promise.reject(new Error('Pengguna tidak ditemukan.'));
@@ -389,7 +414,17 @@ export function createMockRepositoryBundle(): IRepositoryBundle {
         let updated: User | undefined;
         users = users.map((u) => {
           if (u.id !== id) return u;
-          updated = { ...u, role };
+          updated = { ...u, role, updatedAt: new Date().toISOString() };
+          return updated;
+        });
+        if (!updated) return Promise.reject(new Error('Pengguna tidak ditemukan.'));
+        return delay(updated);
+      },
+      setStatus: (id, status) => {
+        let updated: User | undefined;
+        users = users.map((u) => {
+          if (u.id !== id) return u;
+          updated = { ...u, status, updatedAt: new Date().toISOString() };
           return updated;
         });
         if (!updated) return Promise.reject(new Error('Pengguna tidak ditemukan.'));
@@ -397,6 +432,11 @@ export function createMockRepositoryBundle(): IRepositoryBundle {
       },
       remove: (id) => {
         users = users.filter((u) => u.id !== id);
+        return delay(undefined);
+      },
+      getRegistrationRequests: () => delay([...registrationRequests]),
+      dismissRegistrationRequest: (uid) => {
+        registrationRequests = registrationRequests.filter((r) => r.uid !== uid);
         return delay(undefined);
       },
     },

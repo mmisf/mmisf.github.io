@@ -15,7 +15,12 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { getFirebaseServices, getFirebaseServicesOrNull } from '@/src/services/firebase/app';
 import { FIRESTORE_COLLECTIONS, isFirebaseConfigured } from '@/src/services/firebase/config';
 import { handleFirestoreError, OperationType } from '@/src/services/firebase/firestoreService';
-import type { User, UserRole } from '@/src/types/models';
+import {
+  isUserActive,
+  type RegistrationRequest,
+  type User,
+  type UserRole,
+} from '@/src/types/models';
 
 const VALID_ROLES = new Set<UserRole>([
   'super_admin',
@@ -76,56 +81,150 @@ export function mapFirebaseAuthError(error: unknown): string {
   }
 }
 
+/** Identitas akun Firebase Authentication yang sedang login (tanpa hak akses). */
+export interface AuthIdentity {
+  uid: string;
+  email: string;
+  name: string;
+  photoURL: string;
+  emailVerified: boolean;
+}
+
 /**
- * Mengambil profil & peran RBAC pengguna dari koleksi `users/{uid}`.
- * Apabila pemilik proyek terverifikasi masuk pertama kali dan dokumen belum ada,
- * profil `super_admin` dibuat otomatis (divalidasi oleh `firestore.rules`).
+ * Hasil penelusuran profil pengurus untuk akun yang sudah login.
+ * - `active`       : profil ada, peran valid, status aktif → boleh masuk dashboard.
+ * - `inactive`     : profil ada tetapi dinonaktifkan Super Admin.
+ * - `invalid`      : dokumen ada tetapi data peran/UID tidak valid.
+ * - `unregistered` : belum ada dokumen `users/{uid}` → menunggu pendaftaran.
  */
-export async function fetchUserProfile(uid: string): Promise<User | null> {
-  if (!isFirebaseConfigured) return null;
-  const { db, auth } = getFirebaseServices();
-  const path = `${FIRESTORE_COLLECTIONS.users}/${uid}`;
+export type AccountResolution =
+  | { status: 'active'; user: User; identity: AuthIdentity }
+  | { status: 'inactive'; user: User; identity: AuthIdentity }
+  | { status: 'invalid'; identity: AuthIdentity }
+  | { status: 'unregistered'; identity: AuthIdentity };
+
+export function toAuthIdentity(fbUser: FirebaseAuthUser): AuthIdentity {
+  const email = fbUser.email ?? '';
+  return {
+    uid: fbUser.uid,
+    email,
+    name: fbUser.displayName?.trim() || email.split('@')[0] || 'Pengguna',
+    photoURL: fbUser.photoURL ?? '',
+    emailVerified: fbUser.emailVerified,
+  };
+}
+
+/**
+ * Mengubah data mentah dokumen `users/{uid}` menjadi `User`.
+ * Mengembalikan `null` bila peran tidak dikenal atau field `uid` tidak sama dengan ID dokumen.
+ */
+export function parseUserDoc(docId: string, raw: Record<string, unknown>): User | null {
+  const role = raw.role;
+  if (typeof role !== 'string' || !VALID_ROLES.has(role as UserRole)) return null;
+  if (raw.uid !== undefined && raw.uid !== docId) return null;
+  const status = raw.status === 'inactive' ? 'inactive' : 'active';
+  return {
+    id: docId,
+    uid: docId,
+    name: String(raw.name ?? 'Pengurus'),
+    email: String(raw.email ?? ''),
+    role: role as UserRole,
+    status,
+    photoURL: String(raw.photoURL ?? ''),
+    createdAt: String(raw.createdAt ?? new Date().toISOString()),
+    ...(typeof raw.updatedAt === 'string' ? { updatedAt: raw.updatedAt } : {}),
+  };
+}
+
+/**
+ * Mencatat permintaan pendaftaran `registrationRequests/{uid}` untuk akun yang belum terdaftar,
+ * agar Super Admin dapat melihatnya. Dokumen ini tidak berisi peran apa pun.
+ * Gagal mencatat tidak menggagalkan sesi login (best-effort).
+ */
+async function ensureRegistrationRequest(identity: AuthIdentity): Promise<void> {
+  const { db } = getFirebaseServices();
+  const ref = doc(db, FIRESTORE_COLLECTIONS.registrationRequests, identity.uid);
   try {
-    const ref = doc(db, FIRESTORE_COLLECTIONS.users, uid);
-    const snap = await getDoc(ref);
-
-    if (!snap.exists()) {
-      const fbUser = auth.currentUser;
-      const isBootstrapOwner =
-        fbUser &&
-        fbUser.uid === uid &&
-        fbUser.emailVerified &&
-        fbUser.email?.toLowerCase() === BOOTSTRAP_OWNER_EMAIL;
-
-      if (isBootstrapOwner) {
-        const bootstrapProfile: Omit<User, 'id'> = {
-          name: fbUser.displayName?.trim() || 'Super Admin',
-          email: fbUser.email!,
-          role: 'super_admin',
-          photoURL: fbUser.photoURL ?? '',
-          createdAt: new Date().toISOString(),
-        };
-        await setDoc(ref, bootstrapProfile);
-        return { id: uid, ...bootstrapProfile };
-      }
-
-      return null;
-    }
-
-    const data = snap.data() as Partial<User>;
-    const role = data.role && VALID_ROLES.has(data.role) ? data.role : null;
-    if (!role) return null;
-    return {
-      id: snap.id,
-      name: String(data.name ?? 'Pengurus'),
-      email: String(data.email ?? ''),
-      role,
-      photoURL: String(data.photoURL ?? ''),
-      createdAt: String(data.createdAt ?? new Date().toISOString()),
+    const existing = await getDoc(ref);
+    if (existing.exists()) return;
+    const payload: Omit<RegistrationRequest, 'id'> = {
+      uid: identity.uid,
+      email: identity.email,
+      name: identity.name.slice(0, 120),
+      photoURL: identity.photoURL,
+      emailVerified: identity.emailVerified,
+      createdAt: new Date().toISOString(),
     };
+    await setDoc(ref, payload);
+  } catch (error) {
+    console.warn('[auth] Gagal mencatat permintaan pendaftaran:', error);
+  }
+}
+
+/**
+ * Menelusuri profil & peran RBAC akun yang sedang login dari `users/{uid}`.
+ *
+ * Akun yang belum terdaftar TIDAK pernah diberi peran otomatis; satu-satunya pengecualian
+ * adalah pemilik proyek (email bootstrap terverifikasi) yang membuat profil `super_admin`
+ * pertama, dan itu pun divalidasi ulang oleh `firestore.rules`.
+ */
+export async function resolveAccount(fbUser: FirebaseAuthUser): Promise<AccountResolution> {
+  const identity = toAuthIdentity(fbUser);
+  const { db } = getFirebaseServices();
+  const uid = fbUser.uid;
+  const path = `${FIRESTORE_COLLECTIONS.users}/${uid}`;
+  const ref = doc(db, FIRESTORE_COLLECTIONS.users, uid);
+
+  let snap;
+  try {
+    snap = await getDoc(ref);
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);
   }
+
+  if (!snap.exists()) {
+    const isBootstrapOwner =
+      fbUser.emailVerified && fbUser.email?.toLowerCase() === BOOTSTRAP_OWNER_EMAIL;
+
+    if (isBootstrapOwner) {
+      const now = new Date().toISOString();
+      const bootstrapProfile: Omit<User, 'id'> = {
+        uid,
+        name: identity.name.length >= 2 ? identity.name : 'Super Admin',
+        email: fbUser.email!,
+        role: 'super_admin',
+        status: 'active',
+        photoURL: identity.photoURL,
+        createdAt: now,
+      };
+      try {
+        await setDoc(ref, bootstrapProfile);
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, path);
+      }
+      return { status: 'active', user: { id: uid, ...bootstrapProfile }, identity };
+    }
+
+    await ensureRegistrationRequest(identity);
+    return { status: 'unregistered', identity };
+  }
+
+  const user = parseUserDoc(snap.id, snap.data() as Record<string, unknown>);
+  if (!user) return { status: 'invalid', identity };
+  if (!isUserActive(user)) return { status: 'inactive', user, identity };
+  return { status: 'active', user, identity };
+}
+
+/**
+ * Kompatibilitas: mengembalikan profil hanya bila akun aktif.
+ */
+export async function fetchUserProfile(uid: string): Promise<User | null> {
+  if (!isFirebaseConfigured) return null;
+  const { auth } = getFirebaseServices();
+  const fbUser = auth.currentUser;
+  if (!fbUser || fbUser.uid !== uid) return null;
+  const result = await resolveAccount(fbUser);
+  return result.status === 'active' ? result.user : null;
 }
 
 export async function signInWithEmailPasswordFirebase(

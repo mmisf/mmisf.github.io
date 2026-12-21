@@ -24,6 +24,11 @@ export {
 export {
   fetchUserProfile,
   mapFirebaseAuthError,
+  parseUserDoc,
+  resolveAccount,
+  toAuthIdentity,
+  type AccountResolution,
+  type AuthIdentity,
   sendPasswordResetFirebase,
   signInWithEmailPasswordFirebase,
   signInWithGoogleFirebase,

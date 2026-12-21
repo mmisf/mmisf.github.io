@@ -13,6 +13,7 @@ import {
   IconMailFilled,
   IconShieldCheckFilled,
 } from '@tabler/icons-react';
+import { PendingAccessView } from '@/src/components/auth/PendingAccessView';
 import { BrandMark } from '@/src/components/common/BrandMark';
 import { LoadingState } from '@/src/components/common/StateViews';
 import { SITE_CONFIG } from '@/src/config/site';
@@ -45,6 +46,9 @@ export function AdminLoginPage() {
     sendPasswordReset,
     signInWithGoogle,
     clearAuthError,
+    restrictedAccount,
+    refreshAccount,
+    signOut,
   } = useAuth();
   const { signInPreview } = useDataStore();
   const navigate = useNavigate();
@@ -153,6 +157,18 @@ export function AdminLoginPage() {
           />
         </div>
       </div>
+    );
+  }
+
+  // Sesi Firebase valid tetapi belum/tidak berhak masuk dashboard: tampilkan status, bukan form login.
+  if (restrictedAccount) {
+    return (
+      <PendingAccessView
+        account={restrictedAccount}
+        checking={verifyingProfile}
+        onRefresh={() => void refreshAccount()}
+        onSignOut={() => void signOut()}
+      />
     );
   }
 

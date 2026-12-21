@@ -20,8 +20,12 @@ service cloud.firestore {
       return /databases/$(database)/documents/users/$(request.auth.uid);
     }
 
+    // Peran hanya berlaku bila profil ada DAN berstatus aktif.
+    // Profil lama tanpa field `status` dianggap aktif agar data yang sudah ada tetap berfungsi.
     function userRole() {
-      return isSignedIn() && exists(userDocPath())
+      return isSignedIn()
+          && exists(userDocPath())
+          && get(userDocPath()).data.get('status', 'active') == 'active'
         ? get(userDocPath()).data.role
         : null;
     }
@@ -117,12 +121,32 @@ service cloud.firestore {
     // ENTITY VALIDATION BLUEPRINTS
     // -------------------------------------------------------------------------
 
-    function isValidUserPayload(data) {
+    function isValidUserStatus(val) {
+      return val in ['active', 'inactive'];
+    }
+
+    // `uid` (bila ada) wajib sama dengan ID dokumen; `status` opsional untuk profil lama.
+    function isValidUserPayload(data, userId) {
       return data.keys().hasAll(['name', 'email', 'role', 'createdAt'])
-        && data.keys().hasOnly(['name', 'email', 'role', 'photoURL', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'role', 'status', 'photoURL', 'createdAt', 'updatedAt'])
+        && (!('uid' in data) || data.uid == userId)
         && isValidString(data.name, 2, 120)
         && isValidEmail(data.email)
         && isValidRole(data.role)
+        && (!('status' in data) || isValidUserStatus(data.status))
+        && isOptionalSafeUrl(data, 'photoURL', 1000)
+        && isValidString(data.createdAt, 10, 40)
+        && isOptionalNullableDate(data, 'updatedAt');
+    }
+
+    // Permintaan pendaftaran: hanya identitas dari token Auth, TANPA peran/status.
+    function isValidRegistrationRequestPayload(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'emailVerified', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'name', 'photoURL', 'emailVerified', 'createdAt'])
+        && data.uid == uid
+        && data.email == request.auth.token.email
+        && data.emailVerified == request.auth.token.email_verified
+        && isValidString(data.name, 1, 120)
         && isOptionalSafeUrl(data, 'photoURL', 1000)
         && isValidString(data.createdAt, 10, 40);
     }
@@ -330,20 +354,49 @@ service cloud.firestore {
     // COLLECTION RULES
     // -------------------------------------------------------------------------
 
-    // users (PII & RBAC): hanya pemilik akun atau admin; eskalasi peran dilarang.
+    // users (PII & RBAC): ID dokumen = UID Firebase Auth. Hanya Super Admin yang dapat
+    // membuat/mengubah peran & status. Pengguna boleh membaca profilnya sendiri (termasuk
+    // saat nonaktif) tetapi tidak dapat mengubah apa pun, termasuk peran/statusnya sendiri.
     match /users/{userId} {
       allow get: if isValidId(userId) && (
         (isSignedIn() && request.auth.uid == userId) || isAdmin()
       );
       allow list: if isAdmin();
-      allow create: if isValidId(userId) && isValidUserPayload(request.resource.data) && (
-        isSuperAdmin() ||
-        (isBootstrapOwner() && request.auth.uid == userId && request.resource.data.role == 'super_admin')
-      );
+      allow create: if isValidId(userId)
+        && isValidUserPayload(request.resource.data, userId)
+        && request.resource.data.uid == userId
+        && (
+          isSuperAdmin() ||
+          (isBootstrapOwner()
+            && request.auth.uid == userId
+            && request.resource.data.role == 'super_admin'
+            && request.resource.data.get('status', 'active') == 'active')
+        );
       allow update: if isValidId(userId) && isSuperAdmin()
-        && isValidUserPayload(request.resource.data)
-        && request.resource.data.createdAt == resource.data.createdAt;
+        && isValidUserPayload(request.resource.data, userId)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.get('uid', userId) == resource.data.get('uid', userId)
+        // Super Admin tidak boleh menurunkan peran atau menonaktifkan akunnya sendiri.
+        && (request.auth.uid != userId || (
+          request.resource.data.role == 'super_admin'
+          && request.resource.data.get('status', 'active') == 'active'
+        ));
       allow delete: if isValidId(userId) && isSuperAdmin() && request.auth.uid != userId;
+    }
+
+    // registrationRequests: akun yang sudah login tetapi belum punya profil boleh membuat
+    // SATU permintaan untuk UID-nya sendiri. Tidak ada peran di dalamnya, tidak dapat diubah.
+    // Hanya Super Admin yang dapat melihat daftar dan menghapusnya (setelah didaftarkan/ditolak).
+    match /registrationRequests/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(uid)
+        && isSignedIn()
+        && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/users/$(uid))
+        && isValidRegistrationRequestPayload(request.resource.data, uid);
+      allow update: if false;
+      allow delete: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isSuperAdmin());
     }
 
     // articles: publik hanya dapat membaca status 'published'.

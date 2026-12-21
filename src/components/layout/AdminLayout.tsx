@@ -79,6 +79,8 @@ export function AdminLayout() {
     );
   }
 
+  // Akun tanpa profil aktif (belum terdaftar/nonaktif) diarahkan ke halaman login,
+  // yang menampilkan status persetujuan — halaman admin tidak pernah dirender.
   if (!currentUser) {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
   }

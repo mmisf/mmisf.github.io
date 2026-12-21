@@ -20,9 +20,12 @@ import type {
   OrganizationPeriod,
   Position,
   ProgramItem,
+  RegistrationRequest,
   SiteSettings,
   User,
+  UserRegistrationInput,
   UserRole,
+  UserStatus,
 } from '@/src/types/models';
 import { isUpcomingEvent } from '@/src/utils/format';
 
@@ -116,9 +119,14 @@ interface DataContextValue {
   updateAnnouncement: (id: string, patch: Partial<Announcement>) => Promise<void>;
   deleteAnnouncement: (id: string) => Promise<void>;
 
-  createUser: (input: Omit<User, 'id' | 'createdAt'>) => Promise<void>;
+  /** Permintaan pendaftaran dari akun yang sudah login tetapi belum terdaftar (khusus Super Admin). */
+  registrationRequests: RegistrationRequest[];
+  refreshRegistrationRequests: () => Promise<void>;
+  registerUser: (uid: string, input: UserRegistrationInput) => Promise<void>;
+  dismissRegistrationRequest: (uid: string) => Promise<void>;
   updateUser: (id: string, patch: Partial<User>) => Promise<void>;
   updateUserRole: (id: string, role: UserRole) => Promise<void>;
+  setUserStatus: (id: string, status: UserStatus) => Promise<void>;
   deleteUser: (id: string) => Promise<void>;
 
   submitContactMessage: (input: Omit<ContactMessage, 'id' | 'createdAt'>) => Promise<void>;
@@ -153,6 +161,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [programs, setPrograms] = useState<ProgramItem[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [registrationRequests, setRegistrationRequests] = useState<RegistrationRequest[]>([]);
   const [contacts, setContacts] = useState<ContactMessage[]>([]);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
@@ -169,6 +178,11 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       setTimeout(() => dismissToast(id), 4000);
     },
     [dismissToast]
+  );
+
+  const isSuperAdminRole = useMemo(
+    () => !isFirebaseMode || currentUser?.role === 'super_admin',
+    [isFirebaseMode, currentUser]
   );
 
   const isAdminRole = useMemo(
@@ -267,9 +281,20 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setUsers(nextUsers);
         setContacts(nextContacts);
         setAuditLogs(nextAuditLogs);
+        // Daftar permintaan pendaftaran hanya boleh dibaca Super Admin (firestore.rules).
+        if (isSuperAdminRole) {
+          try {
+            setRegistrationRequests(await repos.users.getRegistrationRequests());
+          } catch {
+            setRegistrationRequests([]);
+          }
+        } else {
+          setRegistrationRequests([]);
+        }
       } else {
         setApplications([]);
         setUsers([]);
+        setRegistrationRequests([]);
         setContacts([]);
         setAuditLogs([]);
       }
@@ -278,7 +303,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [repos, isFirebaseMode, currentUser, isAdminRole, isEventManagerRole]);
+  }, [repos, isFirebaseMode, currentUser, isAdminRole, isEventManagerRole, isSuperAdminRole]);
 
   useEffect(() => {
     if (!authReady) return;
@@ -540,28 +565,68 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         notify('Pengumuman berhasil dihapus.');
       },
 
-      createUser: async (input) => {
-        await repos.users.create(input);
+      registrationRequests,
+      refreshRegistrationRequests: async () => {
+        if (!isSuperAdminRole) return;
+        setRegistrationRequests(await repos.users.getRegistrationRequests());
+      },
+      registerUser: async (uid, input) => {
+        const created = await repos.users.register(uid, input);
         setUsers(await repos.users.getAll());
-        notify(
-          isFirebaseMode
-            ? 'Data pengguna berhasil ditambahkan.'
-            : 'Pengguna pratinjau berhasil ditambahkan.'
+        setRegistrationRequests(await repos.users.getRegistrationRequests());
+        await appendAudit(
+          'create',
+          'users',
+          created.id,
+          `Mendaftarkan UID ${created.id} (${created.email}) sebagai ${created.role}.`
         );
+        notify('Akun berhasil didaftarkan sebagai pengurus.');
+      },
+      dismissRegistrationRequest: async (uid) => {
+        await repos.users.dismissRegistrationRequest(uid);
+        setRegistrationRequests(await repos.users.getRegistrationRequests());
+        notify('Permintaan pendaftaran dihapus.', 'info');
       },
       updateUser: async (id, patch) => {
+        if (currentUser && id === currentUser.id && (patch.role || patch.status)) {
+          const selfDemote =
+            (patch.role && patch.role !== currentUser.role) ||
+            (patch.status && patch.status !== 'active');
+          if (selfDemote) {
+            throw new Error('Anda tidak dapat mengubah peran atau menonaktifkan akun Anda sendiri.');
+          }
+        }
         await repos.users.update(id, patch);
         setUsers(await repos.users.getAll());
+        await appendAudit('update', 'users', id, 'Memperbarui profil pengurus.');
         notify('Data pengguna berhasil diperbarui.');
       },
       updateUserRole: async (id, role) => {
+        if (currentUser && id === currentUser.id) {
+          throw new Error('Anda tidak dapat mengubah peran akun Anda sendiri.');
+        }
         await repos.users.updateRole(id, role);
         setUsers(await repos.users.getAll());
+        await appendAudit('role_change', 'users', id, `Mengubah peran menjadi ${role}.`);
         notify(
           isFirebaseMode
             ? 'Peran pengguna berhasil diperbarui.'
             : 'Peran pengguna berhasil diperbarui (pratinjau RBAC).'
         );
+      },
+      setUserStatus: async (id, status) => {
+        if (currentUser && id === currentUser.id) {
+          throw new Error('Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
+        await repos.users.setStatus(id, status);
+        setUsers(await repos.users.getAll());
+        await appendAudit(
+          'status_change',
+          'users',
+          id,
+          status === 'active' ? 'Mengaktifkan akun pengurus.' : 'Menonaktifkan akun pengurus.'
+        );
+        notify(status === 'active' ? 'Akun pengurus diaktifkan.' : 'Akun pengurus dinonaktifkan.');
       },
       deleteUser: async (id) => {
         await repos.users.remove(id);
@@ -611,11 +676,13 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       announcements,
       programs,
       users,
+      registrationRequests,
       contacts,
       settings,
       auditLogs,
       dataSource,
       isFirebaseMode,
+      isSuperAdminRole,
       isAdminRole,
       isEventManagerRole,
       appendAudit,

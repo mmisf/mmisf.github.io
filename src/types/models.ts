@@ -13,13 +13,66 @@ export const USER_ROLE_LABELS: Record<UserRole, string> = {
   organization_manager: 'Organization Manager',
 };
 
+export const USER_ROLES: readonly UserRole[] = [
+  'super_admin',
+  'administrator',
+  'editor',
+  'event_manager',
+  'organization_manager',
+] as const;
+
+export function isUserRole(value: unknown): value is UserRole {
+  return typeof value === 'string' && (USER_ROLES as readonly string[]).includes(value);
+}
+
+export type UserStatus = 'active' | 'inactive';
+
+export const USER_STATUS_LABELS: Record<UserStatus, string> = {
+  active: 'Aktif',
+  inactive: 'Nonaktif',
+};
+
 export interface User {
+  /** ID dokumen Firestore = UID Firebase Authentication. */
   id: string;
+  /** Salinan UID di dalam dokumen; wajib sama dengan ID dokumen (ditegakkan firestore.rules). */
+  uid?: string;
   name: string;
   email: string;
   role: UserRole;
+  /** Profil lama tanpa field ini dianggap aktif. */
+  status?: UserStatus;
   photoURL: string;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export function isUserActive(user: Pick<User, 'status'>): boolean {
+  return (user.status ?? 'active') === 'active';
+}
+
+/**
+ * Permintaan pendaftaran yang dibuat otomatis oleh akun yang sudah login
+ * tetapi belum memiliki profil pengurus. Tidak pernah berisi peran.
+ * ID dokumen = UID Firebase Authentication.
+ */
+export interface RegistrationRequest {
+  id: string;
+  uid: string;
+  email: string;
+  name: string;
+  photoURL: string;
+  emailVerified: boolean;
+  createdAt: string;
+}
+
+/** Input Super Admin saat mendaftarkan UID menjadi pengurus. */
+export interface UserRegistrationInput {
+  name: string;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+  photoURL: string;
 }
 
 export type PublicationStatus = 'draft' | 'published' | 'archived';

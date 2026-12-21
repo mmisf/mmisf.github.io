@@ -50,6 +50,34 @@ firebase deploy --only hosting,firestore,storage
 
 Proyek Firebase yang dipakai sudah diatur di `.firebaserc` dan `firebase.json`.
 
+## Akun pengurus & peran
+
+Login dan hak akses adalah dua hal terpisah:
+
+1. Siapa pun bisa login (Google atau email/kata sandi), tetapi **tidak mendapat peran apa pun secara otomatis**.
+2. Akun yang belum terdaftar melihat layar **"Menunggu persetujuan Super Admin"** berisi email dan UID (ada tombol *Salin UID*). Sesi login tetap aktif. Permintaan pendaftaran tercatat otomatis di koleksi `registrationRequests/{uid}` tanpa peran.
+3. Super Admin membuka **Dashboard → Pengguna & Peran**. Di bagian **Menunggu Pendaftaran**, klik **Daftarkan**, lalu pilih peran dan status. Profil disimpan di `users/{uid}` (ID dokumen = UID).
+4. Untuk mencabut akses tanpa menghapus data, ubah status menjadi **Nonaktif**.
+
+Penegakan keamanan ada di `firestore.rules` dan `storage.rules`:
+
+- Hanya Super Admin yang bisa membuat profil, mengubah peran, atau mengubah status.
+- Field `uid` wajib sama dengan ID dokumen.
+- Pengguna tidak bisa mengubah peran atau status miliknya sendiri, dan Super Admin tidak bisa menonaktifkan atau menurunkan dirinya sendiri.
+- Akun nonaktif kehilangan semua hak akses.
+- Profil lama tanpa field `status` dianggap aktif.
+
+Pemilik proyek (`fahruladitya.work@gmail.com`, email harus terverifikasi) otomatis menjadi Super Admin pertama saat login pertama kali.
+
+> Profil yang dibuat sebelum perbaikan ini mungkin memakai ID dokumen acak (20 karakter), bukan UID. Profil seperti itu ditandai di halaman Pengguna & Peran. Hapus, lalu daftarkan ulang dengan UID asli.
+
+## Test
+
+```bash
+npm test              # unit test logika akun & tampilan "menunggu persetujuan"
+npm run test:rules    # test firestore.rules di Firebase Emulator (butuh Java 21+)
+```
+
 ## Struktur folder
 
 | Folder / file | Isi |

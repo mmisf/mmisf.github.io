@@ -1,21 +1,40 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   activeDataSource,
-  fetchUserProfile,
+  getFirebaseServicesOrNull,
   isFirebaseConfigured,
   requestedDataSource,
+  resolveAccount,
   sendPasswordResetFirebase,
   signInWithEmailPasswordFirebase,
   signInWithGoogleFirebase,
   signOutFirebase,
   subscribeToFirebaseAuth,
   testFirestoreConnection,
+  type AuthIdentity,
   type DataSourceMode,
 } from '@/src/services/firebase';
+import type { User as FirebaseAuthUser } from 'firebase/auth';
 import type { User, UserRole } from '@/src/types/models';
+
+/**
+ * Akun yang sudah login di Firebase Authentication tetapi belum boleh masuk dashboard.
+ * - `pending`  : belum ada profil pengurus (menunggu Super Admin).
+ * - `inactive` : profil ada tetapi dinonaktifkan.
+ * - `invalid`  : data profil rusak/tidak valid.
+ */
+export type RestrictedAccountStatus = 'pending' | 'inactive' | 'invalid';
+
+export interface RestrictedAccount extends AuthIdentity {
+  accessStatus: RestrictedAccountStatus;
+}
 
 export interface AuthContextValue {
   currentUser: User | null;
+  /** Terisi bila sesi Firebase valid tetapi akun belum/tidak berhak mengakses dashboard. */
+  restrictedAccount: RestrictedAccount | null;
+  /** Memeriksa ulang status profil tanpa perlu login ulang. */
+  refreshAccount: () => Promise<void>;
   authReady: boolean;
   authLoading: boolean;
   verifyingProfile: boolean;
@@ -60,10 +79,54 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isFirebaseMode = activeDataSource === 'firebase';
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [restrictedAccount, setRestrictedAccount] = useState<RestrictedAccount | null>(null);
   const [authReady, setAuthReady] = useState(!isFirebaseMode);
   const [authLoading, setAuthLoading] = useState(false);
   const [verifyingProfile, setVerifyingProfile] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+
+  const applyFirebaseUser = useCallback(async (firebaseUser: FirebaseAuthUser | null) => {
+    if (!firebaseUser) {
+      setCurrentUser(null);
+      setRestrictedAccount(null);
+      setVerifyingProfile(false);
+      setAuthReady(true);
+      return;
+    }
+    setVerifyingProfile(true);
+    try {
+      setAuthError(null);
+      const result = await resolveAccount(firebaseUser);
+      switch (result.status) {
+        case 'active':
+          setCurrentUser(result.user);
+          setRestrictedAccount(null);
+          break;
+        case 'unregistered':
+          // Sesi tetap valid; akun hanya ditandai menunggu pendaftaran tanpa peran apa pun.
+          setCurrentUser(null);
+          setRestrictedAccount({ ...result.identity, accessStatus: 'pending' });
+          break;
+        case 'inactive':
+          setCurrentUser(null);
+          setRestrictedAccount({ ...result.identity, accessStatus: 'inactive' });
+          break;
+        case 'invalid':
+          setCurrentUser(null);
+          setRestrictedAccount({ ...result.identity, accessStatus: 'invalid' });
+          break;
+      }
+    } catch (error) {
+      setCurrentUser(null);
+      setRestrictedAccount(null);
+      setAuthError(
+        error instanceof Error ? error.message : 'Gagal memuat profil akun pengurus.'
+      );
+    } finally {
+      setVerifyingProfile(false);
+      setAuthReady(true);
+    }
+  }, []);
 
   useEffect(() => {
     if (!isFirebaseMode) {
@@ -74,41 +137,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void testFirestoreConnection();
 
     const unsubscribe = subscribeToFirebaseAuth((firebaseUser) => {
-      void (async () => {
-        if (!firebaseUser) {
-          setCurrentUser(null);
-          setVerifyingProfile(false);
-          setAuthReady(true);
-          return;
-        }
-        setVerifyingProfile(true);
-        try {
-          setAuthError(null);
-          const profile = await fetchUserProfile(firebaseUser.uid);
-          if (!profile) {
-            setCurrentUser(null);
-            setAuthError(
-              'Akun berhasil masuk, namun profil dan peran pengurus belum terdaftar pada sistem. Hubungi Super Admin untuk mendaftarkan UID akun Anda.'
-            );
-            await signOutFirebase();
-          } else {
-            setCurrentUser(profile);
-          }
-        } catch (error) {
-          setCurrentUser(null);
-          setAuthError(
-            error instanceof Error ? error.message : 'Gagal memuat profil akun pengurus.'
-          );
-          await signOutFirebase();
-        } finally {
-          setVerifyingProfile(false);
-          setAuthReady(true);
-        }
-      })();
+      void applyFirebaseUser(firebaseUser);
     });
 
     return unsubscribe;
-  }, [isFirebaseMode]);
+  }, [isFirebaseMode, applyFirebaseUser]);
+
+  const refreshAccount = useCallback(async () => {
+    if (!isFirebaseMode) return;
+    const services = getFirebaseServicesOrNull();
+    const fbUser = services?.auth.currentUser ?? null;
+    if (fbUser) {
+      // Muat ulang token agar status verifikasi email terbaru ikut terbaca.
+      await fbUser.reload().catch(() => undefined);
+    }
+    await applyFirebaseUser(services?.auth.currentUser ?? null);
+  }, [isFirebaseMode, applyFirebaseUser]);
 
   const signInWithEmail = useCallback(
     async (email: string, password: string, rememberMe = true) => {
@@ -198,6 +242,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await signOutFirebase();
       }
       setCurrentUser(null);
+      setRestrictedAccount(null);
     } finally {
       setAuthLoading(false);
     }
@@ -208,6 +253,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value: AuthContextValue = useMemo(
     () => ({
       currentUser,
+      restrictedAccount,
+      refreshAccount,
       authReady,
       authLoading,
       verifyingProfile,
@@ -225,6 +272,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       currentUser,
+      restrictedAccount,
+      refreshAccount,
       authReady,
       authLoading,
       verifyingProfile,

@@ -16,8 +16,11 @@ service firebase.storage {
       return /databases/ai-studio-mudamudiislamshi-b99c56c2-bd8c-43f2-aa6c-6e221a0b4d27/documents/users/$(request.auth.uid);
     }
 
+    // Peran hanya berlaku bila profil pengurus aktif (profil lama tanpa status dianggap aktif).
     function userRole() {
-      return isSignedIn() && firestore.exists(userDocPath())
+      return isSignedIn()
+          && firestore.exists(userDocPath())
+          && firestore.get(userDocPath()).data.get('status', 'active') == 'active'
         ? firestore.get(userDocPath()).data.role
         : null;
     }

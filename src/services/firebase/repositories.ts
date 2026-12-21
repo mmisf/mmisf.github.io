@@ -1,4 +1,4 @@
-import { orderBy, where } from 'firebase/firestore';
+import { doc, getDoc, orderBy, where, writeBatch } from 'firebase/firestore';
 import { SITE_CONFIG } from '@/src/config/site';
 import { getFirebaseServices } from '@/src/services/firebase/app';
 import {
@@ -10,9 +10,12 @@ import {
   createCollectionDoc,
   deleteDocumentById,
   getDocumentById,
+  handleFirestoreError,
   listCollectionDocs,
+  OperationType,
   recordAuditLog,
   setDocumentById,
+  stripUndefined,
   updateDocumentById,
 } from '@/src/services/firebase/firestoreService';
 import type { IRepositoryBundle } from '@/src/services/repositories/interfaces';
@@ -31,6 +34,7 @@ import type {
   OrganizationPeriod,
   Position,
   ProgramItem,
+  RegistrationRequest,
   SiteSettings,
   User,
   UserRole,
@@ -317,16 +321,70 @@ export function createFirebaseRepositoryBundle(): IRepositoryBundle {
     },
 
     users: {
-      getAll: () => listCollectionDocs<User>(FIRESTORE_COLLECTIONS.users),
-      create: (input) =>
-        createCollectionDoc<User>(FIRESTORE_COLLECTIONS.users, {
-          ...input,
+      getAll: async () => {
+        const items = await listCollectionDocs<User>(FIRESTORE_COLLECTIONS.users);
+        // Normalisasi: ID dokumen adalah UID; profil lama tanpa status dianggap aktif.
+        return items.map((u) => ({ ...u, uid: u.id, status: u.status ?? 'active' }));
+      },
+      register: async (uid, input) => {
+        const cleanUid = uid.trim();
+        if (!/^[A-Za-z0-9_-]{6,128}$/.test(cleanUid)) {
+          throw new Error('UID Firebase Authentication tidak valid.');
+        }
+        const { db } = getFirebaseServices();
+        const userRef = doc(db, FIRESTORE_COLLECTIONS.users, cleanUid);
+        const existing = await getDoc(userRef).catch((error) =>
+          handleFirestoreError(error, OperationType.GET, `${FIRESTORE_COLLECTIONS.users}/${cleanUid}`)
+        );
+        if (existing.exists()) {
+          throw new Error('UID ini sudah terdaftar sebagai pengurus. Gunakan menu sunting.');
+        }
+        const profile: Omit<User, 'id'> = {
+          uid: cleanUid,
+          name: input.name,
+          email: input.email,
+          role: input.role,
+          status: input.status,
+          photoURL: input.photoURL,
           createdAt: new Date().toISOString(),
-        }),
-      update: (id, patch) => updateDocumentById<User>(FIRESTORE_COLLECTIONS.users, id, patch),
+        };
+        const batch = writeBatch(db);
+        batch.set(userRef, stripUndefined(profile as Record<string, unknown>));
+        batch.delete(doc(db, FIRESTORE_COLLECTIONS.registrationRequests, cleanUid));
+        try {
+          await batch.commit();
+        } catch (error) {
+          handleFirestoreError(error, OperationType.CREATE, `${FIRESTORE_COLLECTIONS.users}/${cleanUid}`);
+        }
+        return { id: cleanUid, ...profile };
+      },
+      update: (id, patch) => {
+        // UID, ID, dan createdAt tidak boleh diubah dari klien.
+        const { id: _id, uid: _uid, createdAt: _createdAt, ...rest } = patch;
+        return updateDocumentById<User>(FIRESTORE_COLLECTIONS.users, id, {
+          ...rest,
+          updatedAt: new Date().toISOString(),
+        });
+      },
       updateRole: (id, role) =>
-        updateDocumentById<User>(FIRESTORE_COLLECTIONS.users, id, { role }),
+        updateDocumentById<User>(FIRESTORE_COLLECTIONS.users, id, {
+          role,
+          updatedAt: new Date().toISOString(),
+        }),
+      setStatus: (id, status) =>
+        updateDocumentById<User>(FIRESTORE_COLLECTIONS.users, id, {
+          status,
+          updatedAt: new Date().toISOString(),
+        }),
       remove: (id) => deleteDocumentById(FIRESTORE_COLLECTIONS.users, id),
+      getRegistrationRequests: async () => {
+        const items = await listCollectionDocs<RegistrationRequest>(
+          FIRESTORE_COLLECTIONS.registrationRequests
+        );
+        return sortByDateDesc(items, (r) => r.createdAt);
+      },
+      dismissRegistrationRequest: (uid) =>
+        deleteDocumentById(FIRESTORE_COLLECTIONS.registrationRequests, uid),
     },
 
     contacts: {
