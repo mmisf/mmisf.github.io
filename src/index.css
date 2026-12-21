@@ -14,7 +14,6 @@
   --color-border-strong: #CEC4AF;
   --font-heading: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-arabic: "Noto Naskh Arabic", "Times New Roman", serif;
   --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -39,12 +38,6 @@
     outline: 2px solid #174D38;
     outline-offset: 2px;
   }
-}
-
-.font-arabic {
-  font-family: var(--font-arabic);
-  direction: rtl;
-  line-height: 1.9;
 }
 
 .tabular-nums {

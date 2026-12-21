@@ -90,9 +90,6 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 lg:pt-20 pb-10 sm:pb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center">
-              <p className="font-arabic text-2xl sm:text-[26px] text-[#174D38] mb-3" lang="ar">
-                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-              </p>
               <p className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-semibold tracking-[0.03em] text-[#987838] mb-4">
                 <IconMapPinFilled size={15} className="text-[#987838] shrink-0" />
                 <span>{SITE_CONFIG.locationFull}</span>
@@ -438,9 +435,6 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-4">
-              <p className="font-arabic text-2xl sm:text-[26px] text-[#D5B778]" lang="ar">
-                وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ
-              </p>
               <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold text-white leading-[1.15]">
                 Mari mengambil peran dalam kebaikan bersama
               </h2>
