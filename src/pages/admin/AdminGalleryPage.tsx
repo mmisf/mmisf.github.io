@@ -233,12 +233,12 @@ export function AdminGalleryPage() {
         });
         setItemURL(result.downloadURL);
         setItemErrors((prev) => ({ ...prev, imageURL: undefined }));
-        notify('Gambar berhasil diunggah ke Firebase Storage.');
+        notify('Gambar berhasil diunggah.');
       } catch (err) {
         setItemErrors((prev) => ({
           ...prev,
           imageURL:
-            err instanceof Error ? err.message : 'Gagal mengunggah gambar ke Firebase Storage.',
+            err instanceof Error ? err.message : 'Gagal mengunggah gambar.',
         }));
       } finally {
         setUploading(false);
@@ -336,7 +336,7 @@ export function AdminGalleryPage() {
         <div>
           <p className="text-sm text-[#565B56]">
             {isFirebaseMode
-              ? 'Kelola album foto dan dokumentasi video kegiatan. Berkas yang diunggah akan disimpan langsung ke Firebase Storage.'
+              ? 'Kelola album foto dan dokumentasi video kegiatan. Berkas yang diunggah akan disimpan ke penyimpanan media website.'
               : 'Kelola album foto dan dokumentasi video kegiatan. Unggah berkas dibaca secara lokal di browser pada mode pratinjau.'}
           </p>
         </div>
@@ -896,10 +896,10 @@ export function AdminGalleryPage() {
               <label className="block text-xs font-medium text-[#292D29] mb-1">
                 {itemMediaType === 'video'
                   ? isFirebaseMode
-                    ? 'Unggah Thumbnail Video ke Firebase Storage'
+                    ? 'Unggah Thumbnail Video (JPG/PNG/WebP, maks 5 MB)'
                     : 'Unggah Thumbnail Video (Pratinjau Lokal)'
                   : isFirebaseMode
-                  ? 'Unggah Gambar ke Firebase Storage (JPG/PNG/WebP, maks 5 MB)'
+                  ? 'Unggah Gambar (JPG/PNG/WebP, maks 5 MB)'
                   : 'Unggah Berkas Gambar (Pratinjau Lokal)'}
               </label>
               <label className="flex items-center justify-center gap-2 border border-dashed border-[#D6CEBE] bg-[#FAF8F3] rounded-md py-3 px-4 text-xs font-medium text-[#174D38] hover:border-[#174D38] transition-colors cursor-pointer">

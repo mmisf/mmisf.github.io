@@ -8,12 +8,14 @@ import {
   IconSearchFilled,
   IconTrashFilled,
 } from '@tabler/icons-react';
+import { ImageUploadField } from '@/src/components/admin/ImageUploadField';
 import { ConfirmDialog } from '@/src/components/common/ConfirmDialog';
 import { EmptyState, LoadingState, PreviewDataNotice } from '@/src/components/common/StateViews';
 import { StatusLabel } from '@/src/components/common/StatusLabel';
 import { Pagination } from '@/src/components/ui/Pagination';
 import { ARTICLE_CATEGORIES, SITE_CONFIG } from '@/src/config/site';
 import { useDataStore } from '@/src/hooks/useDataStore';
+import { STORAGE_PATHS } from '@/src/services/firebase';
 import type { Article, PublicationStatus } from '@/src/types/models';
 import { formatDateID, slugify } from '@/src/utils/format';
 
@@ -402,15 +404,13 @@ export function AdminArticlesPage() {
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-[#292D29] mb-1">URL Gambar Sampul</label>
-              <input
-                type="text"
-                value={coverImage}
-                onChange={(e) => setCoverImage(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-[#FAF8F3] border border-[#E0D8C8] rounded-lg"
-              />
-            </div>
+            <ImageUploadField
+              label="Gambar Sampul"
+              value={coverImage}
+              onChange={setCoverImage}
+              folder={STORAGE_PATHS.articles}
+              isFirebaseMode={isFirebaseMode}
+            />
 
             <div className="pt-3 border-t border-[#E0D8C8] flex justify-end gap-3">
               <button

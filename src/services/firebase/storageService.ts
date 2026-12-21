@@ -5,8 +5,15 @@ import {
   uploadBytesResumable,
   type UploadTaskSnapshot,
 } from 'firebase/storage';
+import { getMediaProvider, MEDIA_CONFIG } from '@/src/config/media';
 import { getFirebaseServices } from '@/src/services/firebase/app';
 import { isFirebaseConfigured, STORAGE_PATHS } from '@/src/services/firebase/config';
+import {
+  deleteFromDrive,
+  extractDriveFileId,
+  isDriveStoragePath,
+  uploadToDrive,
+} from '@/src/services/media/driveUploadService';
 
 export type StorageFolder = (typeof STORAGE_PATHS)[keyof typeof STORAGE_PATHS];
 
@@ -52,14 +59,22 @@ export function validateUploadFile(
   return null;
 }
 
+async function getCurrentIdToken(): Promise<string> {
+  const { auth } = getFirebaseServices();
+  const user = auth.currentUser;
+  if (!user) throw new Error('Sesi login berakhir. Silakan masuk ulang sebelum mengunggah.');
+  return user.getIdToken();
+}
+
 /**
- * Mengunggah berkas media ke Firebase Storage.
- * Tidak akan menghasilkan URL palsu apabila Firebase belum dikonfigurasi.
+ * Mengunggah berkas media ke Google Drive (via Apps Script) bila `DRIVE_UPLOAD_URL` diisi,
+ * atau ke Firebase Storage bila tidak. Tidak akan menghasilkan URL palsu apabila
+ * Firebase belum dikonfigurasi.
  */
 export async function uploadMediaFile(options: UploadOptions): Promise<UploadResult> {
   if (!isFirebaseConfigured) {
     throw new Error(
-      'Firebase Storage belum dikonfigurasi. Gunakan pratinjau lokal atau lengkapi VITE_FIREBASE_*.'
+      'Firebase belum dikonfigurasi. Gunakan pratinjau lokal atau lengkapi VITE_FIREBASE_*.'
     );
   }
 
@@ -70,6 +85,22 @@ export async function uploadMediaFile(options: UploadOptions): Promise<UploadRes
   );
   if (validationError) {
     throw new Error(validationError);
+  }
+
+  if (getMediaProvider() === 'drive') {
+    const result = await uploadToDrive({
+      endpoint: MEDIA_CONFIG.driveUploadUrl,
+      idToken: await getCurrentIdToken(),
+      folder: options.folder,
+      file: options.file,
+      onProgress: options.onProgress,
+    });
+    return {
+      downloadURL: result.url,
+      storagePath: result.storagePath,
+      contentType: result.contentType,
+      sizeBytes: result.sizeBytes,
+    };
   }
 
   const { storage } = getFirebaseServices();
@@ -108,7 +139,19 @@ export async function uploadMediaFile(options: UploadOptions): Promise<UploadRes
 
 export async function deleteMediaFile(storagePath: string): Promise<void> {
   if (!isFirebaseConfigured) {
-    throw new Error('Firebase Storage belum dikonfigurasi.');
+    throw new Error('Firebase belum dikonfigurasi.');
+  }
+  const driveFileId = isDriveStoragePath(storagePath) ? extractDriveFileId(storagePath) : null;
+  if (driveFileId) {
+    if (!MEDIA_CONFIG.driveUploadUrl) {
+      throw new Error('Alamat server upload Google Drive belum diisi di src/config/media.ts.');
+    }
+    await deleteFromDrive({
+      endpoint: MEDIA_CONFIG.driveUploadUrl,
+      idToken: await getCurrentIdToken(),
+      fileId: driveFileId,
+    });
+    return;
   }
   const { storage } = getFirebaseServices();
   try {

@@ -50,6 +50,33 @@ firebase deploy --only hosting,firestore,storage
 
 Proyek Firebase yang dipakai sudah diatur di `.firebaserc` dan `firebase.json`.
 
+## Upload gambar ke Google Drive
+
+Firebase Storage membutuhkan paket berbayar (Blaze), jadi gambar yang diunggah dari panel admin (Galeri, sampul Artikel, sampul Kegiatan) disimpan di **Google Drive** melalui Google Apps Script di folder `apps-script/`. Gratis dan tanpa kartu.
+
+Setiap upload tetap aman:
+
+- Script memeriksa token login Firebase pengirim.
+- Script membaca profil pengurus dengan token itu, sehingga `firestore.rules` tetap berlaku.
+- Hanya pengurus **aktif** dengan peran yang berwenang atas folder tujuan yang boleh mengunggah atau menghapus (aturannya sama dengan `storage.rules`).
+- Isi berkas dicek benar-benar JPG/PNG/WebP, dengan ukuran maksimal 5 MB.
+
+### Pemasangan (sekali saja)
+
+1. Buka https://script.google.com dengan akun Google yang Drive-nya akan menampung gambar (disarankan akun organisasi), lalu klik **New project** dan beri nama `MMISF Media Uploader`.
+2. Hapus isi `Code.gs` di editor, lalu tempel seluruh isi file `apps-script/Code.gs`.
+3. Buka **Project Settings** (ikon roda gigi), centang **Show "appsscript.json" manifest file in editor**. Lalu kembali ke editor dan ganti isi `appsscript.json` dengan file `apps-script/appsscript.json`.
+4. Di toolbar, pilih fungsi **`setup`**, lalu klik **Run**. Berikan izin yang diminta: pilih akun → *Advanced* → *Go to MMISF Media Uploader (unsafe)* → *Allow*. Peringatan ini muncul karena script-nya milik sendiri dan belum diverifikasi Google. Folder **MMISF Website Media** akan dibuat di Drive.
+5. Klik **Deploy → New deployment**, klik ikon roda gigi, lalu pilih **Web app**:
+   - *Execute as*: **Me**
+   - *Who has access*: **Anyone**. Wajib; kalau memilih "Anyone with Google account", website tidak bisa memanggilnya.
+6. Klik **Deploy** dan salin **Web app URL** (berakhiran `/exec`).
+7. Tempel URL itu ke `DRIVE_UPLOAD_URL` di `src/config/media.ts`, lalu commit dan push.
+
+Kalau nanti `Code.gs` diubah, buka **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. URL-nya tetap sama.
+
+> Gambar ditampilkan lewat link `lh3.googleusercontent.com/d/<id>`. Jangan pindahkan atau hapus folder **MMISF Website Media** dari Drive, karena gambar di website akan hilang.
+
 ## Akun pengurus & peran
 
 Login dan hak akses adalah dua hal terpisah:
