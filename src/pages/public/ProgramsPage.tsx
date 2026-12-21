@@ -15,6 +15,7 @@ import { ImageWithFallback } from '@/src/components/common/ImageWithFallback';
 import { EmptyState, LoadingState, PreviewDataNotice } from '@/src/components/common/StateViews';
 import { PROGRAM_INTERESTS } from '@/src/config/site';
 import { useDataStore } from '@/src/hooks/useDataStore';
+import { usePageContent } from '@/src/hooks/useSiteContent';
 
 function renderProgramIcon(iconKey: string) {
   const cls = 'text-[#174D38]';
@@ -39,6 +40,7 @@ function renderProgramIcon(iconKey: string) {
 }
 
 export function ProgramsPage() {
+  const pc = usePageContent('programs');
   const { programs, loading } = useDataStore();
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
 
@@ -54,14 +56,13 @@ export function ProgramsPage() {
     <div>
       <section className="bg-[#F5F1E8] geometric-lattice border-b border-[#E0D8C8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <p className="section-kicker mb-3">Program & Bidang Gerak</p>
+          <p className="section-kicker mb-3">{pc.kicker}</p>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#103629] leading-[1.12] max-w-3xl">
-            Delapan pilar kegiatan pemuda
+            {pc.title}
           </h1>
-          <p className="mt-4 text-base text-[#565B56] max-w-2xl leading-[1.7]">
-            Kerangka program mencakup pendidikan Islam, aktivitas keagamaan, layanan sosial,
-            pengembangan kapasitas pemuda, edukasi, olahraga, kreativitas, dan kolaborasi.
-          </p>
+          {pc.description.trim() && (
+            <p className="mt-4 text-base text-[#565B56] max-w-2xl leading-[1.7] whitespace-pre-line">{pc.description}</p>
+          )}
         </div>
       </section>
 
@@ -133,7 +134,7 @@ export function ProgramsPage() {
                         to="/bergabung"
                         className="inline-flex items-center gap-1.5 font-semibold text-[#174D38] editorial-link"
                       >
-                        <span>Ikut terlibat</span>
+                        <span>{pc.ctaLabel}</span>
                         <IconCircleArrowRightFilled size={15} />
                       </Link>
                     </div>

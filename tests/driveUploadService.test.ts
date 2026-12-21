@@ -75,3 +75,23 @@ describe('uploadToDrive: tanpa CORS preflight', () => {
     }
   });
 });
+
+describe('normalizeImageUrl', () => {
+  it('mengubah berbagai link halaman Google Drive menjadi link gambar langsung', async () => {
+    const { normalizeImageUrl } = await import('@/src/utils/format');
+    const id = '18pNfgCYk_dPxTF4iodg9zPX-GxRabc12';
+    const target = `https://lh3.googleusercontent.com/d/${id}`;
+    expect(normalizeImageUrl(`https://drive.google.com/file/d/${id}/view?usp=sharing`)).toBe(target);
+    expect(normalizeImageUrl(`https://drive.google.com/file/d/${id}/view?usp=drive_link`)).toBe(target);
+    expect(normalizeImageUrl(`https://drive.google.com/open?id=${id}`)).toBe(target);
+    expect(normalizeImageUrl(`https://drive.google.com/uc?export=view&id=${id}`)).toBe(target);
+    expect(normalizeImageUrl(`  https://drive.google.com/thumbnail?id=${id}&sz=w1000 `)).toBe(target);
+  });
+  it('link lain tidak diubah', async () => {
+    const { normalizeImageUrl } = await import('@/src/utils/format');
+    expect(normalizeImageUrl('https://contoh.id/a.jpg')).toBe('https://contoh.id/a.jpg');
+    expect(normalizeImageUrl('/src/assets/images/x.jpg')).toBe('/src/assets/images/x.jpg');
+    expect(normalizeImageUrl('https://drive.google.com/drive/folders/1G-EVh_Wt8Rr3DbRlWh0wSSXuAI7GBAw2')).toBe('https://drive.google.com/drive/folders/1G-EVh_Wt8Rr3DbRlWh0wSSXuAI7GBAw2');
+    expect(normalizeImageUrl(undefined)).toBe('');
+  });
+});

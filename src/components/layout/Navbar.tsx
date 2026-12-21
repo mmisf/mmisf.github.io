@@ -1,24 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { IconCircleXFilled, IconMenu2Filled } from '@tabler/icons-react';
-import { BrandMark } from '@/src/components/common/BrandMark';
-import { SITE_CONFIG } from '@/src/config/site';
-
-const PRIMARY_NAV = [
-  { to: '/tentang', label: 'Tentang' },
-  { to: '/program', label: 'Program' },
-  { to: '/kegiatan', label: 'Kegiatan' },
-  { to: '/artikel', label: 'Artikel' },
-  { to: '/galeri', label: 'Galeri' },
-];
-
-const MOBILE_EXTRA_NAV = [
-  { to: '/kepengurusan', label: 'Kepengurusan' },
-  { to: '/kontak', label: 'Kontak' },
-  { to: '/admin', label: 'Dashboard Pengurus' },
-];
+import { SiteLogo } from '@/src/components/common/SiteLogo';
+import { usePageContent } from '@/src/hooks/useSiteContent';
 
 export function Navbar() {
+  const nav = usePageContent('navigation');
+  const PRIMARY_NAV = [
+    { to: '/tentang', label: nav.navAbout },
+    { to: '/program', label: nav.navPrograms },
+    { to: '/kegiatan', label: nav.navEvents },
+    { to: '/artikel', label: nav.navArticles },
+    { to: '/galeri', label: nav.navGallery },
+  ];
+  const MOBILE_EXTRA_NAV = [
+    { to: '/kepengurusan', label: nav.navOrganization },
+    { to: '/kontak', label: nav.navContact },
+    { to: '/admin', label: nav.navDashboard },
+  ];
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -43,8 +42,7 @@ export function Navbar() {
           className="inline-flex items-center gap-3 text-[#103629] font-heading font-bold text-lg tracking-[-0.02em] whitespace-nowrap shrink-0 editorial-btn"
           onClick={() => setOpen(false)}
         >
-          <BrandMark size={29} />
-          <span>{SITE_CONFIG.shortName}</span>
+          <SiteLogo size={29} withName />
         </Link>
 
         {/* Zone 2: 5 concise single-line text nav links */}
@@ -75,7 +73,7 @@ export function Navbar() {
             to="/bergabung"
             className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-[#174D38] hover:bg-[#103629] rounded-lg editorial-btn whitespace-nowrap shrink-0"
           >
-            Bergabung
+            {nav.navCta}
           </Link>
           <button
             type="button"
@@ -103,7 +101,7 @@ export function Navbar() {
                 }`
               }
             >
-              <span>Beranda</span>
+              <span>{nav.navHome}</span>
             </NavLink>
             {[...PRIMARY_NAV, ...MOBILE_EXTRA_NAV].map((item) => (
               <NavLink
@@ -126,7 +124,7 @@ export function Navbar() {
               onClick={() => setOpen(false)}
               className="flex items-center justify-center w-full min-h-[44px] px-4 py-3 text-sm font-semibold text-white bg-[#174D38] hover:bg-[#103629] rounded-lg editorial-btn"
             >
-              Bergabung
+              {nav.navCta}
             </Link>
           </div>
         </div>

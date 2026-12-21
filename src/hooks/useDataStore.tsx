@@ -60,6 +60,8 @@ interface DataContextValue {
   settings: SiteSettings | null;
   /** Isi Beranda (selalu lengkap: data tersimpan digabung dengan isi bawaan). */
   homepageContent: HomepageContent;
+  /** Konten tersimpan per halaman (mentah). Pakai usePageContent() untuk nilai siap tampil. */
+  pageContents: Record<string, Record<string, unknown>>;
   auditLogs: AuditLogEntry[];
   dataSource: DataSourceMode;
   metrics: DashboardMetrics;
@@ -136,6 +138,7 @@ interface DataContextValue {
   submitContactMessage: (input: Omit<ContactMessage, 'id' | 'createdAt'>) => Promise<void>;
   updateSettings: (patch: Partial<SiteSettings>) => Promise<void>;
   saveHomepageContent: (content: Omit<HomepageContent, 'updatedAt'>) => Promise<void>;
+  savePageContent: (pageId: string, values: Record<string, string>) => Promise<void>;
 }
 
 const DataContext = createContext<DataContextValue | null>(null);
@@ -172,6 +175,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [homepageContent, setHomepageContent] = useState<HomepageContent>(() =>
     mergeHomepageContent(null)
   );
+  const [pageContents, setPageContents] = useState<Record<string, Record<string, unknown>>>({});
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -266,6 +270,11 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         setHomepageContent(mergeHomepageContent(await repos.siteContent.getHomepage()));
       } catch {
         setHomepageContent(mergeHomepageContent(null));
+      }
+      try {
+        setPageContents(await repos.siteContent.getPages());
+      } catch {
+        setPageContents({});
       }
 
       setArticles(nextArticles);
@@ -379,6 +388,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       contacts,
       settings,
       homepageContent,
+      pageContents,
       auditLogs,
       dataSource,
       metrics,
@@ -679,6 +689,15 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
             : 'Tampilan Beranda disimpan (mode pratinjau).'
         );
       },
+      savePageContent: async (pageId, values) => {
+        if (isFirebaseMode && currentUser?.role !== 'super_admin') {
+          throw new Error('Hanya Super Admin yang dapat mengubah konten halaman.');
+        }
+        const saved = await repos.siteContent.savePage(pageId, values);
+        setPageContents((prev) => ({ ...prev, [pageId]: saved }));
+        await appendAudit('settings_update', 'siteContent', pageId, `Memperbarui konten halaman ${pageId}.`);
+        notify(isFirebaseMode ? 'Konten halaman berhasil disimpan.' : 'Konten halaman disimpan (mode pratinjau).');
+      },
       updateSettings: async (patch) => {
         const next = await repos.settings.update(patch);
         setSettings(next);
@@ -710,6 +729,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       contacts,
       settings,
       homepageContent,
+      pageContents,
       auditLogs,
       dataSource,
       isFirebaseMode,
@@ -729,6 +749,11 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
+}
+
+/** Seperti useDataStore(), tetapi mengembalikan null bila dipakai di luar DataProvider. */
+export function useDataStoreOptional(): DataContextValue | null {
+  return useContext(DataContext);
 }
 
 export function useDataStore(): DataContextValue {

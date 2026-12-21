@@ -36,6 +36,7 @@ import type {
   RegistrationRequest,
   User,
 } from '@/src/types/models';
+import { getPageFields } from '@/src/config/pageContent';
 import { generateId } from '@/src/utils/format';
 
 /**
@@ -61,6 +62,7 @@ export function createMockRepositoryBundle(): IRepositoryBundle {
   const programs: ProgramItem[] = [...seedPrograms];
   let users: User[] = [...seedUsers];
   let homepageContent: HomepageContent | null = null;
+  let pageContents: Record<string, Record<string, string>> = {};
   // Contoh permintaan pendaftaran agar alur Super Admin dapat dicoba di mode pratinjau.
   let registrationRequests: RegistrationRequest[] = [
     {
@@ -461,6 +463,14 @@ export function createMockRepositoryBundle(): IRepositoryBundle {
       saveHomepage: (content) => {
         homepageContent = { ...content, updatedAt: new Date().toISOString() };
         return delay({ ...homepageContent });
+      },
+      getPages: () => delay(JSON.parse(JSON.stringify(pageContents))),
+      savePage: (pageId, values) => {
+        const payload: Record<string, string> = {};
+        for (const f of getPageFields(pageId)) payload[f.key] = values[f.key] ?? '';
+        payload.updatedAt = new Date().toISOString();
+        pageContents = { ...pageContents, [pageId]: payload };
+        return delay({ ...payload });
       },
     },
 

@@ -180,3 +180,39 @@ describe('siteContent/homepage (isi Beranda)', () => {
   });
 });
 
+describe('siteContent/{halaman} (konten halaman lain)', () => {
+  const about = () => ({ overviewTitle: 'Gambaran Umum', overviewParagraph1: 'Paragraf.', image: 'https://lh3.googleusercontent.com/d/abcdefghij1', updatedAt: NOW });
+  it('Super Admin boleh menyimpan; administrator, editor, dan tamu tidak', async () => {
+    await assertSucceeds(setDoc(doc(as('SuperA'), 'siteContent/about'), about()));
+    await assertFails(setDoc(doc(as('AdminB'), 'siteContent/about'), about()));
+    await assertFails(setDoc(doc(as('EditorC'), 'siteContent/about'), about()));
+    await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), 'siteContent/about'), about()));
+  });
+  it('siapa pun boleh membaca dan melihat daftar konten', async () => {
+    await assertSucceeds(getDocs(collection(env.unauthenticatedContext().firestore(), 'siteContent')));
+  });
+  it('field di luar skema, URL tidak aman, teks terlalu panjang, atau halaman tak dikenal ditolak', async () => {
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/about'), { ...about(), bocor: 'x' }));
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/about'), { ...about(), image: 'javascript:alert(1)' }));
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/about'), { ...about(), overviewTitle: 'x'.repeat(121) }));
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/rahasia'), about()));
+  });
+  it('Super Admin nonaktif tidak boleh menyimpan', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'users/SuperOff'), profile('SuperOff', 'super_admin', 'inactive'));
+    });
+    await assertFails(setDoc(doc(as('SuperOff'), 'siteContent/about'), about()));
+  });
+});
+
+describe('siteContent/branding & navigation', () => {
+  it('Super Admin boleh mengganti logo, favicon, dan label; nilai ya/tidak dicek', async () => {
+    const db = as('SuperA');
+    await assertSucceeds(setDoc(doc(db, 'siteContent/branding'), { logoImage: 'https://lh3.googleusercontent.com/d/abcdefghij1', favicon: '', showNameWithLogo: 'false', siteTitle: 'Judul', updatedAt: NOW }));
+    await assertFails(setDoc(doc(db, 'siteContent/branding'), { showNameWithLogo: 'ya', updatedAt: NOW }));
+    await assertFails(setDoc(doc(db, 'siteContent/branding'), { favicon: 'data:image/svg+xml,<svg onload=alert(1)>', updatedAt: NOW }));
+    await assertSucceeds(setDoc(doc(db, 'siteContent/navigation'), { navCta: 'Daftar', footerCopyright: '© {year} {name}', updatedAt: NOW }));
+    await assertFails(setDoc(doc(as('AdminB'), 'siteContent/navigation'), { navCta: 'Daftar', updatedAt: NOW }));
+  });
+});
+

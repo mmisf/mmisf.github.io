@@ -9,8 +9,8 @@ import {
   IconLogout,
   IconRefresh,
 } from '@tabler/icons-react';
-import { BrandMark } from '@/src/components/common/BrandMark';
-import { SITE_CONFIG } from '@/src/config/site';
+import { SiteLogo } from '@/src/components/common/SiteLogo';
+import { useSiteIdentity } from '@/src/hooks/useSiteContent';
 import type { RestrictedAccount } from '@/src/contexts/AuthContext';
 
 interface PendingAccessViewProps {
@@ -45,6 +45,7 @@ const COPY: Record<
 };
 
 export function PendingAccessView({ account, checking, onRefresh, onSignOut }: PendingAccessViewProps) {
+  const identity = useSiteIdentity();
   const [copied, setCopied] = useState(false);
   const text = COPY[account.accessStatus];
   const isPending = account.accessStatus === 'pending';
@@ -73,8 +74,7 @@ export function PendingAccessView({ account, checking, onRefresh, onSignOut }: P
       >
         <div className="flex items-center justify-between gap-3">
           <Link to="/" className="inline-flex items-center gap-2.5 text-[#103629] font-heading font-bold">
-            <BrandMark size={28} />
-            <span>{SITE_CONFIG.shortName}</span>
+            <SiteLogo size={28} withName />
           </Link>
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border ${

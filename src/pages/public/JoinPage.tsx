@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { IconCircleCheckFilled, IconInfoCircleFilled } from '@tabler/icons-react';
-import { PROGRAM_INTERESTS, SITE_CONFIG } from '@/src/config/site';
+import { PROGRAM_INTERESTS } from '@/src/config/site';
 import { useDataStore } from '@/src/hooks/useDataStore';
+import { usePageContent, useSiteIdentity } from '@/src/hooks/useSiteContent';
 import { isValidEmail, isValidPhone } from '@/src/utils/format';
 
 export function JoinPage() {
+  const pc = usePageContent('join');
+  const identity = useSiteIdentity();
   const { submitMembership, dataSource } = useDataStore();
   const isFirebaseMode = dataSource === 'firebase';
 
@@ -78,13 +81,13 @@ export function JoinPage() {
     <div>
       <section className="bg-[#F5F1E8] geometric-lattice border-b border-[#E0D8C8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <p className="section-kicker mb-3">Partisipasi Komunitas</p>
+          <p className="section-kicker mb-3">{pc.kicker}</p>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#103629] leading-[1.12]">
-            Formulir minat bergabung
+            {pc.title}
           </h1>
-          <p className="mt-4 text-base text-[#5A5F5A] max-w-2xl leading-relaxed">
-            Sampaikan minat Anda untuk mengenal dan terlibat bersama {SITE_CONFIG.name}.
-          </p>
+          {pc.description.trim() && (
+            <p className="mt-4 text-base text-[#5A5F5A] max-w-2xl leading-relaxed whitespace-pre-line">{pc.description}</p>
+          )}
         </div>
       </section>
 
@@ -92,28 +95,17 @@ export function JoinPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-5">
-              <h2 className="text-2xl font-bold text-[#103629]">Tahapan Tinjauan</h2>
+              <h2 className="text-2xl font-bold text-[#103629]">{pc.stepsTitle}</h2>
               <ol className="space-y-4 text-sm text-[#5A5F5A] leading-relaxed">
-                <li className="border-b border-[#E2DACB] pb-4">
-                  <span className="font-semibold text-[#174D38] block mb-1">
-                    01. Pengisian formulir minat
-                  </span>
-                  Calon anggota mengisi data diri singkat, bidang minat, dan motivasi bergabung.
-                </li>
-                <li className="border-b border-[#E2DACB] pb-4">
-                  <span className="font-semibold text-[#174D38] block mb-1">
-                    02. Verifikasi oleh pengurus
-                  </span>
-                  Pengiriman formulir tidak otomatis menjadikan Anda sebagai anggota resmi. Seluruh
-                  pengajuan berstatus menunggu tinjauan pengurus.
-                </li>
-                <li>
-                  <span className="font-semibold text-[#174D38] block mb-1">
-                    03. Sesi perkenalan & tindak lanjut
-                  </span>
-                  Setelah ditinjau, pengurus akan menghubungi melalui kontak yang dicantumkan untuk
-                  proses berikutnya.
-                </li>
+                {[1, 2, 3]
+                  .map((n) => ({ n, title: pc[`step${n}Title`], text: pc[`step${n}Text`] }))
+                  .filter((step) => step.title.trim())
+                  .map((step, i, arr) => (
+                    <li key={step.n} className={i < arr.length - 1 ? 'border-b border-[#E2DACB] pb-4' : ''}>
+                      <span className="font-semibold text-[#174D38] block mb-1">{step.title}</span>
+                      <span className="whitespace-pre-line">{step.text}</span>
+                    </li>
+                  ))}
               </ol>
 
               <div className="flex items-start gap-2.5 p-4 bg-[#FAF8F3] border border-[#E2DACB] rounded-lg text-xs text-[#5A5F5A]">
@@ -135,7 +127,7 @@ export function JoinPage() {
                   </div>
                   <p className="text-sm text-[#5A5F5A] leading-relaxed">
                     Terima kasih telah menyampaikan minat untuk bergabung bersama{' '}
-                    {SITE_CONFIG.name}. Pengajuan Anda berstatus{' '}
+                    {identity.name}. Pengajuan Anda berstatus{' '}
                     <strong className="text-[#292D29]">Menunggu Tinjauan</strong> dan tidak secara
                     otomatis memberikan status keanggotaan aktif.
                   </p>
@@ -269,7 +261,7 @@ export function JoinPage() {
                     />
                     <span>
                       Saya menyetujui bahwa data yang saya kirimkan hanya digunakan untuk keperluan
-                      tinjauan dan komunikasi oleh pengurus {SITE_CONFIG.name}, serta memahami bahwa
+                      tinjauan dan komunikasi oleh pengurus {identity.name}, serta memahami bahwa
                       pengiriman formulir tidak otomatis memberikan status keanggotaan.
                     </span>
                   </label>

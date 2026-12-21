@@ -50,9 +50,32 @@ firebase deploy --only hosting,firestore,storage
 
 Proyek Firebase yang dipakai sudah diatur di `.firebaserc` dan `firebase.json`.
 
-## Tampilan Beranda (khusus Super Admin)
+## Konten Halaman (khusus Super Admin)
 
-Foto utama dan teks halaman depan dapat diubah lewat **Dashboard → Tampilan Beranda**: deskripsi, bagian Tentang, empat Nilai Utama, dan ajakan bergabung. Data disimpan di `siteContent/homepage`. Semua orang boleh membacanya, tetapi hanya Super Admin yang aktif yang boleh mengubahnya (skema dicek di `firestore.rules`). Selama belum pernah disimpan, Beranda memakai isi bawaan dari `src/config/homepage.ts`.
+Semua teks dan foto di halaman publik bisa diubah lewat **Dashboard → Konten Halaman**, yang punya satu tab per halaman:
+
+- **Beranda:** foto utama, deskripsi, bagian Tentang, empat Nilai Utama, dan ajakan bergabung.
+- **Tentang:** judul, Gambaran Umum (dua paragraf + foto), Sejarah Singkat, Visi, Misi (satu butir per baris), empat Tujuan Organisasi, dan penutup.
+- **Program, Kegiatan, Artikel, Galeri, Kepengurusan:** label kecil, judul, dan deskripsi halaman. Untuk Program, termasuk teks tautan di setiap kartu.
+- **Bergabung:** judul halaman dan tiga Tahapan Tinjauan.
+- **Kontak:** judul halaman dan kotak peta, termasuk link Google Maps.
+- **Logo & Ikon:** logo untuk latar terang (Navbar, login) dan latar gelap (Footer, sidebar dashboard), pilihan menampilkan nama di samping logo, ikon tab browser (favicon), judul tab browser, dan deskripsi untuk mesin pencari. Kalau dikosongkan, dipakai logo geometris bawaan dan `public/favicon.svg`.
+- **Navbar & Footer:** semua tulisan menu, tombol utama, judul dan tautan kolom Footer, tombol dashboard (bisa disembunyikan), teks hak cipta (penanda `{year}` = tahun berjalan), dan teks kanan bawah.
+
+Nama organisasi, nama singkat, lokasi, deskripsi singkat, dan kontak diatur di **Pengaturan Umum**, lalu dipakai di semua halaman, Navbar, dan Footer. Di teks halaman bisa dipakai penanda `{name}`, `{shortName}`, `{location}`, `{locationShort}`, `{description}`, dan `{year}`, yang otomatis diganti dengan nilai tersebut.
+
+Data disimpan di koleksi `siteContent`: `siteContent/homepage` untuk Beranda, dan `siteContent/<id halaman>` untuk halaman lain. Semua orang boleh membacanya, tetapi hanya Super Admin yang aktif yang boleh mengubahnya.
+
+### Menambah atau mengubah isian halaman
+
+Daftar isian halaman (selain Beranda) ada di `src/config/pageContent.schema.json`. File ini sekaligus menentukan form di panel admin, isi bawaan, dan aturan Firestore. Setelah mengubahnya:
+
+```bash
+npm run rules:generate                                          # perbarui firestore.rules
+npx firebase-tools deploy --only firestore --project mmisf-4c4e5
+```
+
+`npm test` akan gagal kalau `firestore.rules` belum disinkronkan.
 
 ## Upload gambar ke Google Drive
 

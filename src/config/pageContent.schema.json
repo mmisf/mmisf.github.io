@@ -1,0 +1,883 @@
+{
+  "version": 1,
+  "tokens": {
+    "{name}": "Nama organisasi",
+    "{shortName}": "Nama singkat",
+    "{location}": "Lokasi lengkap",
+    "{locationShort}": "Lokasi singkat (dua bagian pertama lokasi)",
+    "{description}": "Deskripsi singkat organisasi",
+    "{year}": "Tahun berjalan"
+  },
+  "pages": [
+    {
+      "id": "about",
+      "label": "Tentang",
+      "path": "/tentang",
+      "groups": [
+        {
+          "title": "Judul Halaman",
+          "fields": [
+            {
+              "key": "kicker",
+              "label": "Label kecil di atas judul",
+              "type": "text",
+              "max": 80,
+              "default": "Profil Organisasi"
+            },
+            {
+              "key": "title",
+              "label": "Judul halaman",
+              "type": "text",
+              "max": 160,
+              "default": "Mengenal {name}"
+            }
+          ]
+        },
+        {
+          "title": "Gambaran Umum",
+          "fields": [
+            {
+              "key": "overviewTitle",
+              "label": "Judul bagian",
+              "type": "text",
+              "max": 120,
+              "default": "Gambaran Umum"
+            },
+            {
+              "key": "overviewParagraph1",
+              "label": "Paragraf 1",
+              "type": "textarea",
+              "max": 2000,
+              "default": "{name} adalah organisasi kepemudaan Islam yang berlokasi di {location}. Situs web ini disiapkan sebagai wadah informasi resmi, arsip kegiatan, publikasi artikel, dan jembatan komunikasi dengan warga."
+            },
+            {
+              "key": "overviewParagraph2",
+              "label": "Paragraf 2",
+              "type": "textarea",
+              "max": 2000,
+              "default": "{description}",
+              "optional": true
+            },
+            {
+              "key": "image",
+              "label": "Foto",
+              "type": "image",
+              "max": 1000,
+              "default": "/src/assets/images/article_literasi_pemuda_1797825752571.jpg"
+            },
+            {
+              "key": "imageAlt",
+              "label": "Teks alternatif foto",
+              "type": "text",
+              "max": 200,
+              "default": "Ruang belajar dan diskusi bersama pemuda"
+            },
+            {
+              "key": "imageCaption",
+              "label": "Keterangan foto",
+              "type": "text",
+              "max": 200,
+              "default": "Ilustrasi kegiatan literasi dan musyawarah pemuda.",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "title": "Sejarah Singkat",
+          "fields": [
+            {
+              "key": "historyTitle",
+              "label": "Judul bagian",
+              "type": "text",
+              "max": 120,
+              "default": "Sejarah Singkat (Perlu Dilengkapi Pengurus)",
+              "optional": true,
+              "hint": "Kosongkan judul dan isi untuk menyembunyikan bagian ini."
+            },
+            {
+              "key": "historyText",
+              "label": "Isi sejarah",
+              "type": "textarea",
+              "max": 5000,
+              "default": "[Tahun berdiri, latar belakang pembentukan, tokoh perintis, serta tonggak perjalanan organisasi belum diisi. Bagian ini disiapkan agar dapat disunting sesuai catatan sejarah resmi {name}.]",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "title": "Visi",
+          "fields": [
+            {
+              "key": "visionKicker",
+              "label": "Label kecil",
+              "type": "text",
+              "max": 80,
+              "default": "Visi (Draf Dapat Disunting)"
+            },
+            {
+              "key": "visionTitle",
+              "label": "Judul",
+              "type": "text",
+              "max": 120,
+              "default": "Arah Jangka Panjang"
+            },
+            {
+              "key": "visionText",
+              "label": "Rumusan visi",
+              "type": "textarea",
+              "max": 2000,
+              "default": "[Silakan isi rumusan visi resmi hasil musyawarah organisasi. Contoh draf: Menjadi wadah generasi muda Islam yang berakhlak, berilmu, dan membawa manfaat berkelanjutan bagi masyarakat.]"
+            }
+          ]
+        },
+        {
+          "title": "Misi",
+          "fields": [
+            {
+              "key": "missionKicker",
+              "label": "Label kecil",
+              "type": "text",
+              "max": 80,
+              "default": "Misi (Draf Dapat Disunting)"
+            },
+            {
+              "key": "missionTitle",
+              "label": "Judul",
+              "type": "text",
+              "max": 120,
+              "default": "Langkah Strategis"
+            },
+            {
+              "key": "missionItems",
+              "label": "Butir misi",
+              "type": "lines",
+              "max": 3000,
+              "default": "Menyelenggarakan kegiatan keagamaan dan edukasi yang mudah diakses pemuda.\nMenghidupkan tradisi gotong royong dan kepedulian sosial di lingkungan sekitar.\nMengembangkan keterampilan, kreativitas, dan semangat kepemimpinan anggota.\nMembangun kolaborasi positif bersama warga dan komunitas lokal.",
+              "hint": "Satu butir per baris."
+            }
+          ]
+        },
+        {
+          "title": "Tujuan Organisasi",
+          "fields": [
+            {
+              "key": "objectivesKicker",
+              "label": "Label kecil",
+              "type": "text",
+              "max": 80,
+              "default": "Sasaran Gerak"
+            },
+            {
+              "key": "objectivesTitle",
+              "label": "Judul",
+              "type": "text",
+              "max": 120,
+              "default": "Tujuan Organisasi"
+            },
+            {
+              "key": "objective1Title",
+              "label": "Tujuan 1 — judul",
+              "type": "text",
+              "max": 120,
+              "default": "Pembinaan Karakter & Keislaman"
+            },
+            {
+              "key": "objective1Text",
+              "label": "Tujuan 1 — penjelasan",
+              "type": "textarea",
+              "max": 600,
+              "default": "[Teks tujuan dapat diperbarui] Memfasilitasi ruang belajar agama yang sejuk, ramah pemuda, dan relevan dengan kehidupan bermasyarakat."
+            },
+            {
+              "key": "objective2Title",
+              "label": "Tujuan 2 — judul",
+              "type": "text",
+              "max": 120,
+              "default": "Pengabdian & Kepedulian Sosial"
+            },
+            {
+              "key": "objective2Text",
+              "label": "Tujuan 2 — penjelasan",
+              "type": "textarea",
+              "max": 600,
+              "default": "[Teks tujuan dapat diperbarui] Menumbuhkan kepekaan sosial melalui aksi gotong royong dan kegiatan kemasyarakatan yang terencana."
+            },
+            {
+              "key": "objective3Title",
+              "label": "Tujuan 3 — judul",
+              "type": "text",
+              "max": 120,
+              "default": "Pengembangan Potensi Generasi Muda"
+            },
+            {
+              "key": "objective3Text",
+              "label": "Tujuan 3 — penjelasan",
+              "type": "textarea",
+              "max": 600,
+              "default": "[Teks tujuan dapat diperbarui] Membuka ruang pelatihan kepemimpinan, literasi, olahraga, kreativitas, dan kemandirian pemuda."
+            },
+            {
+              "key": "objective4Title",
+              "label": "Tujuan 4 — judul",
+              "type": "text",
+              "max": 120,
+              "default": "Sinergi & Kebersamaan Lingkungan"
+            },
+            {
+              "key": "objective4Text",
+              "label": "Tujuan 4 — penjelasan",
+              "type": "textarea",
+              "max": 600,
+              "default": "[Teks tujuan dapat diperbarui] Menjalin kerja sama yang baik bersama pengurus masjid, tokoh warga, dan komunitas sekitar."
+            }
+          ]
+        },
+        {
+          "title": "Penutup",
+          "fields": [
+            {
+              "key": "closingText",
+              "label": "Kalimat ajakan",
+              "type": "text",
+              "max": 200,
+              "default": "Ingin mengenal susunan divisi dan pengurus aktif?"
+            },
+            {
+              "key": "closingButton",
+              "label": "Teks tombol",
+              "type": "text",
+              "max": 60,
+              "default": "Lihat Struktur Kepengurusan"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programs",
+      "label": "Program",
+      "path": "/program",
+      "groups": [
+        {
+          "title": "Judul Halaman",
+          "fields": [
+            {
+              "key": "kicker",
+              "label": "Label kecil di atas judul",
+              "type": "text",
+              "max": 80,
+              "default": "Program & Bidang Gerak"
+            },
+            {
+              "key": "title",
+              "label": "Judul halaman",
+              "type": "text",
+              "max": 160,
+              "default": "Delapan pilar kegiatan pemuda"
+            },
+            {
+              "key": "description",
+              "label": "Deskripsi di bawah judul",
+              "type": "textarea",
+              "max": 600,
+              "default": "Kerangka program mencakup pendidikan Islam, aktivitas keagamaan, layanan sosial, pengembangan kapasitas pemuda, edukasi, olahraga, kreativitas, dan kolaborasi.",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "title": "Kartu Program",
+          "fields": [
+            {
+              "key": "ctaLabel",
+              "label": "Teks tautan di setiap kartu",
+              "type": "text",
+              "max": 40,
+              "default": "Ikut terlibat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "label": "Kegiatan",
+      "path": "/kegiatan",
+      "groups": [
+        {
+          "title": "Judul Halaman",
+          "fields": [
+            {
+              "key": "kicker",
+              "label": "Label kecil di atas judul",
+              "type": "text",
+              "max": 80,
+              "default": "Agenda & Kegiatan"
+            },
+            {
+              "key": "title",
+              "label": "Judul halaman",
+              "type": "text",
+              "max": 160,
+              "default": "Jadwal kegiatan & arsip"
+            },
+            {
+              "key": "description",
+              "label": "Deskripsi di bawah judul",
+              "type": "textarea",
+              "max": 600,
+              "default": "Pantau kegiatan mendatang yang terbuka untuk partisipasi, atau telusuri arsip kegiatan yang telah dilaksanakan.",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "articles",
+      "label": "Artikel",
+      "path": "/artikel",
+      "groups": [
+        {
+          "title": "Judul Halaman",
+          "fields": [
+            {
+              "key": "kicker",
+              "label": "Label kecil di atas judul",
+              "type": "text",
+              "max": 80,
+              "default": "Berita & Publikasi"
+            },
+            {
+              "key": "title",
+              "label": "Judul halaman",
+              "type": "text",
+              "max": 160,
+              "default": "Artikel & catatan komunitas"
+            },
+            {
+              "key": "description",
+              "label": "Deskripsi di bawah judul",
+              "type": "textarea",
+              "max": 600,
+              "default": "Kumpulan tulisan kajian, liputan kegiatan, opini pemuda, serta pengumuman penting bagi anggota dan masyarakat.",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "label": "Galeri",
+      "path": "/galeri",
+      "groups": [
+        {
+          "title": "Judul Halaman",
+          "fields": [
+            {
+              "key": "kicker",
+              "label": "Label kecil di atas judul",
+              "type": "text",
+              "max": 80,
+              "default": "Arsip Visual"
+            },
+            {
+              "key": "title",
+              "label": "Judul halaman",
+              "type": "text",
+              "max": 160,
+              "default": "Galeri foto & video"
+            },
+            {
+              "key": "description",
+              "label": "Deskripsi di bawah judul",
+              "type": "textarea",
+              "max": 600,
+              "default": "Dokumentasi kegiatan, kebersamaan, dan program masyarakat yang dikelompokkan dalam album dan kategori.",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "organization",
+      "label": "Kepengurusan",
+      "path": "/kepengurusan",
+      "groups": [
+        {
+          "title": "Judul Halaman",
+          "fields": [
+            {
+              "key": "kicker",
+              "label": "Label kecil di atas judul",
+              "type": "text",
+              "max": 80,
+              "default": "Struktur Organisasi"
+            },
+            {
+              "key": "title",
+              "label": "Judul halaman",
+              "type": "text",
+              "max": 160,
+              "default": "Kepengurusan & divisi"
+            },
+            {
+              "key": "description",
+              "label": "Deskripsi di bawah judul",
+              "type": "textarea",
+              "max": 600,
+              "default": "Susunan periode kepengurusan, divisi kerja, jabatan, dan profil pengurus yang dapat diperbarui melalui dashboard admin.",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "label": "Bergabung",
+      "path": "/bergabung",
+      "groups": [
+        {
+          "title": "Judul Halaman",
+          "fields": [
+            {
+              "key": "kicker",
+              "label": "Label kecil di atas judul",
+              "type": "text",
+              "max": 80,
+              "default": "Partisipasi Komunitas"
+            },
+            {
+              "key": "title",
+              "label": "Judul halaman",
+              "type": "text",
+              "max": 160,
+              "default": "Formulir minat bergabung"
+            },
+            {
+              "key": "description",
+              "label": "Deskripsi di bawah judul",
+              "type": "textarea",
+              "max": 600,
+              "default": "Sampaikan minat Anda untuk mengenal dan terlibat bersama {name}.",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "title": "Tahapan Tinjauan",
+          "fields": [
+            {
+              "key": "stepsTitle",
+              "label": "Judul bagian",
+              "type": "text",
+              "max": 120,
+              "default": "Tahapan Tinjauan"
+            },
+            {
+              "key": "step1Title",
+              "label": "Tahap 1 — judul",
+              "type": "text",
+              "max": 120,
+              "default": "01. Pengisian formulir minat"
+            },
+            {
+              "key": "step1Text",
+              "label": "Tahap 1 — penjelasan",
+              "type": "textarea",
+              "max": 600,
+              "default": "Calon anggota mengisi data diri singkat, bidang minat, dan motivasi bergabung."
+            },
+            {
+              "key": "step2Title",
+              "label": "Tahap 2 — judul",
+              "type": "text",
+              "max": 120,
+              "default": "02. Verifikasi oleh pengurus"
+            },
+            {
+              "key": "step2Text",
+              "label": "Tahap 2 — penjelasan",
+              "type": "textarea",
+              "max": 600,
+              "default": "Pengiriman formulir tidak otomatis menjadikan Anda sebagai anggota resmi. Seluruh pengajuan berstatus menunggu tinjauan pengurus."
+            },
+            {
+              "key": "step3Title",
+              "label": "Tahap 3 — judul",
+              "type": "text",
+              "max": 120,
+              "default": "03. Sesi perkenalan & tindak lanjut"
+            },
+            {
+              "key": "step3Text",
+              "label": "Tahap 3 — penjelasan",
+              "type": "textarea",
+              "max": 600,
+              "default": "Setelah ditinjau, pengurus akan menghubungi melalui kontak yang dicantumkan untuk proses berikutnya."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "label": "Kontak",
+      "path": "/kontak",
+      "groups": [
+        {
+          "title": "Judul Halaman",
+          "fields": [
+            {
+              "key": "kicker",
+              "label": "Label kecil di atas judul",
+              "type": "text",
+              "max": 80,
+              "default": "Hubungi Kami"
+            },
+            {
+              "key": "title",
+              "label": "Judul halaman",
+              "type": "text",
+              "max": 160,
+              "default": "Kontak & informasi lokasi"
+            },
+            {
+              "key": "description",
+              "label": "Deskripsi di bawah judul",
+              "type": "textarea",
+              "max": 600,
+              "default": "Sampaikan pertanyaan, undangan kolaborasi, atau masukan kegiatan melalui saluran resmi di bawah ini.",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "title": "Peta Lokasi",
+          "fields": [
+            {
+              "key": "mapTitle",
+              "label": "Judul kotak peta",
+              "type": "text",
+              "max": 120,
+              "default": "Peta Lokasi — Siap Disematkan"
+            },
+            {
+              "key": "mapText",
+              "label": "Teks kotak peta",
+              "type": "textarea",
+              "max": 600,
+              "default": "Koordinat dan tautan peta resmi untuk wilayah {locationShort} dapat ditambahkan setelah dikonfirmasi pengurus.",
+              "optional": true
+            },
+            {
+              "key": "mapLink",
+              "label": "Link Google Maps",
+              "type": "url",
+              "max": 1000,
+              "default": "",
+              "optional": true,
+              "hint": "Tempel link dari Google Maps (Bagikan → Salin link). Bila diisi, muncul tombol untuk membuka peta."
+            },
+            {
+              "key": "mapLinkLabel",
+              "label": "Teks tombol peta",
+              "type": "text",
+              "max": 60,
+              "default": "Buka di Google Maps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "branding",
+      "label": "Logo & Ikon",
+      "path": "/",
+      "groups": [
+        {
+          "title": "Logo",
+          "fields": [
+            {
+              "key": "logoImage",
+              "label": "Logo (latar terang)",
+              "type": "image",
+              "max": 1000,
+              "default": "",
+              "optional": true,
+              "hint": "Dipakai di Navbar dan halaman login. Kosongkan untuk memakai logo bawaan. Disarankan PNG/WebP transparan, tinggi minimal 96 px."
+            },
+            {
+              "key": "logoImageDark",
+              "label": "Logo (latar gelap)",
+              "type": "image",
+              "max": 1000,
+              "default": "",
+              "optional": true,
+              "hint": "Dipakai di Footer dan sidebar dashboard yang berlatar hijau tua. Kosongkan untuk memakai logo latar terang."
+            },
+            {
+              "key": "showNameWithLogo",
+              "label": "Tampilkan nama singkat di samping logo",
+              "type": "toggle",
+              "max": 5,
+              "default": "true",
+              "hint": "Matikan bila logo Anda sudah memuat tulisan nama organisasi."
+            }
+          ]
+        },
+        {
+          "title": "Tab Browser",
+          "fields": [
+            {
+              "key": "favicon",
+              "label": "Ikon tab browser (favicon)",
+              "type": "image",
+              "max": 1000,
+              "default": "",
+              "optional": true,
+              "hint": "Gambar persegi, disarankan PNG 512×512 px. Kosongkan untuk memakai ikon bawaan."
+            },
+            {
+              "key": "siteTitle",
+              "label": "Judul tab browser",
+              "type": "text",
+              "max": 120,
+              "default": "{name} — {locationShort}"
+            },
+            {
+              "key": "siteDescription",
+              "label": "Deskripsi situs (untuk mesin pencari)",
+              "type": "textarea",
+              "max": 300,
+              "default": "{description}",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "label": "Navbar & Footer",
+      "path": "/",
+      "groups": [
+        {
+          "title": "Menu Navbar",
+          "fields": [
+            {
+              "key": "navHome",
+              "label": "Beranda (menu HP)",
+              "type": "text",
+              "max": 40,
+              "default": "Beranda"
+            },
+            {
+              "key": "navAbout",
+              "label": "Tentang",
+              "type": "text",
+              "max": 40,
+              "default": "Tentang"
+            },
+            {
+              "key": "navPrograms",
+              "label": "Program",
+              "type": "text",
+              "max": 40,
+              "default": "Program"
+            },
+            {
+              "key": "navEvents",
+              "label": "Kegiatan",
+              "type": "text",
+              "max": 40,
+              "default": "Kegiatan"
+            },
+            {
+              "key": "navArticles",
+              "label": "Artikel",
+              "type": "text",
+              "max": 40,
+              "default": "Artikel"
+            },
+            {
+              "key": "navGallery",
+              "label": "Galeri",
+              "type": "text",
+              "max": 40,
+              "default": "Galeri"
+            },
+            {
+              "key": "navOrganization",
+              "label": "Kepengurusan (menu HP)",
+              "type": "text",
+              "max": 40,
+              "default": "Kepengurusan"
+            },
+            {
+              "key": "navContact",
+              "label": "Kontak (menu HP)",
+              "type": "text",
+              "max": 40,
+              "default": "Kontak"
+            },
+            {
+              "key": "navDashboard",
+              "label": "Dashboard Pengurus (menu HP)",
+              "type": "text",
+              "max": 40,
+              "default": "Dashboard Pengurus"
+            },
+            {
+              "key": "navCta",
+              "label": "Tombol utama",
+              "type": "text",
+              "max": 40,
+              "default": "Bergabung"
+            }
+          ]
+        },
+        {
+          "title": "Footer — Identitas",
+          "fields": [
+            {
+              "key": "footerTagline",
+              "label": "Baris identitas",
+              "type": "text",
+              "max": 300,
+              "default": "{name} · {location}.",
+              "optional": true
+            },
+            {
+              "key": "footerDescription",
+              "label": "Deskripsi",
+              "type": "textarea",
+              "max": 600,
+              "default": "{description}",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "title": "Footer — Kolom Navigasi",
+          "fields": [
+            {
+              "key": "footerNavTitle",
+              "label": "Judul kolom",
+              "type": "text",
+              "max": 40,
+              "default": "Navigasi"
+            },
+            {
+              "key": "footerNavAbout",
+              "label": "Tautan Tentang",
+              "type": "text",
+              "max": 60,
+              "default": "Tentang Kami"
+            },
+            {
+              "key": "footerNavPrograms",
+              "label": "Tautan Program",
+              "type": "text",
+              "max": 60,
+              "default": "Program"
+            },
+            {
+              "key": "footerNavEvents",
+              "label": "Tautan Kegiatan",
+              "type": "text",
+              "max": 60,
+              "default": "Kegiatan"
+            },
+            {
+              "key": "footerNavArticles",
+              "label": "Tautan Artikel",
+              "type": "text",
+              "max": 60,
+              "default": "Artikel"
+            },
+            {
+              "key": "footerNavGallery",
+              "label": "Tautan Galeri",
+              "type": "text",
+              "max": 60,
+              "default": "Galeri"
+            }
+          ]
+        },
+        {
+          "title": "Footer — Kolom Organisasi",
+          "fields": [
+            {
+              "key": "footerOrgTitle",
+              "label": "Judul kolom",
+              "type": "text",
+              "max": 40,
+              "default": "Organisasi"
+            },
+            {
+              "key": "footerOrgStructure",
+              "label": "Tautan Kepengurusan",
+              "type": "text",
+              "max": 60,
+              "default": "Struktur Kepengurusan"
+            },
+            {
+              "key": "footerOrgJoin",
+              "label": "Tautan Bergabung",
+              "type": "text",
+              "max": 60,
+              "default": "Formulir Minat Anggota"
+            },
+            {
+              "key": "footerOrgContact",
+              "label": "Tautan Kontak",
+              "type": "text",
+              "max": 60,
+              "default": "Hubungi Organisasi"
+            },
+            {
+              "key": "footerDashboardButton",
+              "label": "Tombol dashboard",
+              "type": "text",
+              "max": 40,
+              "default": "Dashboard Pengurus",
+              "optional": true,
+              "hint": "Kosongkan untuk menyembunyikan tombol menuju dashboard."
+            }
+          ]
+        },
+        {
+          "title": "Footer — Kontak & Bawah",
+          "fields": [
+            {
+              "key": "footerContactTitle",
+              "label": "Judul kolom kontak",
+              "type": "text",
+              "max": 40,
+              "default": "Informasi Kontak"
+            },
+            {
+              "key": "footerCopyright",
+              "label": "Teks hak cipta",
+              "type": "text",
+              "max": 200,
+              "default": "© {year} {name}. Seluruh hak cipta dilindungi."
+            },
+            {
+              "key": "footerBottomRight",
+              "label": "Teks kanan bawah",
+              "type": "text",
+              "max": 200,
+              "default": "{location}",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

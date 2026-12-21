@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from '@/src/contexts/AuthContext';
 import { DataProvider } from '@/src/hooks/useDataStore';
+import { SiteHead } from '@/src/components/common/SiteHead';
 import { ErrorBoundary } from '@/src/components/common/ErrorBoundary';
 import { LoadingState } from '@/src/components/common/StateViews';
 import { ToastContainer } from '@/src/components/common/ToastContainer';
@@ -58,8 +59,8 @@ const AdminRegistrationsPage = lazy(() =>
     default: m.AdminRegistrationsPage,
   }))
 );
-const AdminHomepagePage = lazy(() =>
-  import('@/src/pages/admin/AdminHomepagePage').then((m) => ({ default: m.AdminHomepagePage }))
+const AdminContentPage = lazy(() =>
+  import('@/src/pages/admin/AdminContentPage').then((m) => ({ default: m.AdminContentPage }))
 );
 const AdminSettingsPage = lazy(() =>
   import('@/src/pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage }))
@@ -88,6 +89,7 @@ export default function App() {
         <DataProvider>
           <BrowserRouter>
             <ScrollToTop />
+            <SiteHead />
             <Suspense fallback={<AdminRouteFallback />}>
               <Routes>
                 {/* Public Website Routes */}
@@ -119,7 +121,8 @@ export default function App() {
                   <Route path="keanggotaan" element={<AdminMembershipsPage />} />
                   <Route path="pengumuman" element={<AdminAnnouncementsPage />} />
                   <Route path="pengguna" element={<AdminUsersPage />} />
-                  <Route path="beranda" element={<AdminHomepagePage />} />
+                  <Route path="konten" element={<AdminContentPage />} />
+                  <Route path="beranda" element={<Navigate to="/admin/konten?halaman=beranda" replace />} />
                   <Route path="pengaturan" element={<AdminSettingsPage />} />
                 </Route>
 

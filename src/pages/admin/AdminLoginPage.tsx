@@ -14,7 +14,7 @@ import {
   IconShieldCheckFilled,
 } from '@tabler/icons-react';
 import { PendingAccessView } from '@/src/components/auth/PendingAccessView';
-import { BrandMark } from '@/src/components/common/BrandMark';
+import { SiteLogo } from '@/src/components/common/SiteLogo';
 import { LoadingState } from '@/src/components/common/StateViews';
 import { SITE_CONFIG } from '@/src/config/site';
 import { useAuth } from '@/src/contexts/AuthContext';
@@ -185,8 +185,7 @@ export function AdminLoginPage() {
               to="/"
               className="inline-flex items-center gap-3 text-white font-heading font-bold text-lg"
             >
-              <BrandMark variant="light" size={34} />
-              <span>{SITE_CONFIG.shortName}</span>
+              <SiteLogo variant="light" size={34} withName />
             </Link>
 
             <div className="space-y-3 pt-2">

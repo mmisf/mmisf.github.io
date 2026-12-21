@@ -19,9 +19,9 @@ import {
   IconUserFilled,
   IconUserSquareRoundedFilled,
 } from '@tabler/icons-react';
-import { BrandMark } from '@/src/components/common/BrandMark';
+import { SiteLogo } from '@/src/components/common/SiteLogo';
 import { LoadingState } from '@/src/components/common/StateViews';
-import { SITE_CONFIG } from '@/src/config/site';
+import { useSiteIdentity } from '@/src/hooks/useSiteContent';
 import { useAuth } from '@/src/contexts/AuthContext';
 import { useDataStore } from '@/src/hooks/useDataStore';
 import { USER_ROLE_LABELS, type UserRole } from '@/src/types/models';
@@ -50,7 +50,7 @@ const ADMIN_NAV = [
   { to: '/admin/keanggotaan', label: 'Minat Anggota', icon: IconUserSquareRoundedFilled, roles: ADMIN_ROLES },
   { to: '/admin/pengumuman', label: 'Pengumuman', icon: IconBellFilled, roles: ADMIN_ROLES },
   { to: '/admin/pengguna', label: 'Pengguna & Peran', icon: IconShieldFilled, roles: ADMIN_ROLES },
-  { to: '/admin/beranda', label: 'Tampilan Beranda', icon: IconHomeFilled, roles: SUPER_ADMIN_ONLY },
+  { to: '/admin/konten', label: 'Konten Halaman', icon: IconHomeFilled, roles: SUPER_ADMIN_ONLY },
   { to: '/admin/pengaturan', label: 'Pengaturan Umum', icon: IconSettingsFilled, roles: ADMIN_ROLES },
 ];
 
@@ -64,11 +64,12 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin/keanggotaan': 'Tinjauan Minat Keanggotaan',
   '/admin/pengumuman': 'Manajemen Pengumuman',
   '/admin/pengguna': 'Pengguna & Hak Akses (RBAC)',
-  '/admin/beranda': 'Tampilan Beranda',
+  '/admin/konten': 'Konten Halaman',
   '/admin/pengaturan': 'Pengaturan Umum Organisasi',
 };
 
 export function AdminLayout() {
+  const identity = useSiteIdentity();
   const { authReady, isFirebaseMode } = useAuth();
   const { currentUser, signOutPreview } = useDataStore();
   const location = useLocation();
@@ -115,8 +116,7 @@ export function AdminLayout() {
       >
         <div className="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
           <Link to="/admin" className="inline-flex items-center gap-2.5 text-white font-heading font-bold text-base">
-            <BrandMark variant="light" size={26} />
-            <span className="truncate">{SITE_CONFIG.shortName}</span>
+            <SiteLogo variant="light" size={26} withName nameClassName="truncate" />
           </Link>
           <button
             type="button"

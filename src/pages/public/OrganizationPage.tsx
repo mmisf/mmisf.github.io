@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { EmptyState, LoadingState, PreviewDataNotice } from '@/src/components/common/StateViews';
 import { StatusLabel } from '@/src/components/common/StatusLabel';
 import { useDataStore } from '@/src/hooks/useDataStore';
+import { usePageContent } from '@/src/hooks/useSiteContent';
 import { getInitials } from '@/src/utils/format';
 
 export function OrganizationPage() {
+  const pc = usePageContent('organization');
   const { periods, departments, positions, members, loading } = useDataStore();
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>('');
 
@@ -22,14 +24,13 @@ export function OrganizationPage() {
     <div>
       <section className="bg-[#F5F1E8] geometric-lattice border-b border-[#E0D8C8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <p className="section-kicker mb-3">Struktur Organisasi</p>
+          <p className="section-kicker mb-3">{pc.kicker}</p>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#103629] leading-[1.12]">
-            Kepengurusan & divisi
+            {pc.title}
           </h1>
-          <p className="mt-4 text-base text-[#5A5F5A] max-w-2xl leading-relaxed">
-            Susunan periode kepengurusan, divisi kerja, jabatan, dan profil pengurus yang dapat
-            diperbarui melalui dashboard admin.
-          </p>
+          {pc.description.trim() && (
+            <p className="mt-4 text-base text-[#5A5F5A] max-w-2xl leading-relaxed whitespace-pre-line">{pc.description}</p>
+          )}
         </div>
       </section>
 

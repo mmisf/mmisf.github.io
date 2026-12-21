@@ -10,14 +10,17 @@ import {
 import { PreviewDataNotice } from '@/src/components/common/StateViews';
 import { SITE_CONFIG } from '@/src/config/site';
 import { useDataStore } from '@/src/hooks/useDataStore';
+import { usePageContent, useSiteIdentity } from '@/src/hooks/useSiteContent';
 import { isValidEmail } from '@/src/utils/format';
 
 export function ContactPage() {
+  const pc = usePageContent('contact');
+  const identity = useSiteIdentity();
   const { submitContactMessage, settings, dataSource } = useDataStore();
   const isFirebaseMode = dataSource === 'firebase';
   const { contactPlaceholders } = SITE_CONFIG;
 
-  const locationText = settings?.location || SITE_CONFIG.locationFull;
+  const locationText = identity.location;
   const addressText = settings?.address || contactPlaceholders.address;
   const whatsappText = settings?.whatsapp || contactPlaceholders.whatsappLabel;
   const instagramText = settings?.instagram || contactPlaceholders.instagramHandle;
@@ -78,14 +81,13 @@ export function ContactPage() {
     <div>
       <section className="bg-[#F5F1E8] geometric-lattice border-b border-[#E0D8C8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <p className="section-kicker mb-3">Hubungi Kami</p>
+          <p className="section-kicker mb-3">{pc.kicker}</p>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#103629] leading-[1.12]">
-            Kontak & informasi lokasi
+            {pc.title}
           </h1>
-          <p className="mt-4 text-base text-[#5A5F5A] max-w-2xl leading-relaxed">
-            Sampaikan pertanyaan, undangan kolaborasi, atau masukan kegiatan melalui saluran resmi
-            di bawah ini.
-          </p>
+          {pc.description.trim() && (
+            <p className="mt-4 text-base text-[#5A5F5A] max-w-2xl leading-relaxed whitespace-pre-line">{pc.description}</p>
+          )}
         </div>
       </section>
 
@@ -143,11 +145,21 @@ export function ContactPage() {
 
               <div className="border border-dashed border-[#D6CEBE] bg-[#F5F1E8] rounded-xl p-6 text-center space-y-1.5">
                 <IconMapPinFilled size={24} className="text-[#174D38]/70 mx-auto" />
-                <p className="text-sm font-semibold text-[#292D29]">Peta Lokasi — Siap Disematkan</p>
-                <p className="text-xs text-[#5A5F5A]">
-                  Koordinat dan tautan peta resmi untuk wilayah {SITE_CONFIG.locationShort} dapat
-                  ditambahkan setelah dikonfirmasi pengurus.
-                </p>
+                <p className="text-sm font-semibold text-[#292D29]">{pc.mapTitle}</p>
+                {pc.mapText.trim() && (
+                  <p className="text-xs text-[#5A5F5A] whitespace-pre-line">{pc.mapText}</p>
+                )}
+                {pc.mapLink.trim() && (
+                  <a
+                    href={pc.mapLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 mt-2 px-4 py-2 text-xs font-semibold text-white bg-[#174D38] hover:bg-[#103629] rounded-lg"
+                  >
+                    <IconMapPinFilled size={14} />
+                    {pc.mapLinkLabel}
+                  </a>
+                )}
               </div>
             </div>
 

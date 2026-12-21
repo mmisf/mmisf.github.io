@@ -17,7 +17,7 @@ import { ArticleCard } from '@/src/components/cards/ArticleCard';
 import { EventCard } from '@/src/components/cards/EventCard';
 import { ImageWithFallback } from '@/src/components/common/ImageWithFallback';
 import { LoadingState, PreviewDataNotice } from '@/src/components/common/StateViews';
-import { SITE_CONFIG } from '@/src/config/site';
+import { useSiteIdentity } from '@/src/hooks/useSiteContent';
 import { useDataStore } from '@/src/hooks/useDataStore';
 import { isUpcomingEvent } from '@/src/utils/format';
 
@@ -47,6 +47,7 @@ export function HomePage() {
   const { articles, events, programs, galleryItems, announcements, albums, loading, homepageContent } =
     useDataStore();
   const content = homepageContent;
+  const identity = useSiteIdentity();
 
   const publishedArticles = articles.filter((a) => a.status === 'published');
   const latestArticles = publishedArticles.slice(0, 3);
@@ -66,10 +67,10 @@ export function HomePage() {
             <div className="lg:col-span-6 flex flex-col justify-center">
               <p className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-semibold tracking-[0.03em] text-[#987838] mb-4">
                 <IconMapPinFilled size={15} className="text-[#987838] shrink-0" />
-                <span>{SITE_CONFIG.locationFull}</span>
+                <span>{identity.location}</span>
               </p>
               <h1 className="text-4xl sm:text-5xl lg:text-[3.65rem] font-extrabold text-[#103629] leading-[1.08] tracking-[-0.03em]">
-                {SITE_CONFIG.name}
+                {identity.name}
               </h1>
               <div className="w-16 h-[2px] bg-[#D5B778] mt-6 mb-5" aria-hidden="true" />
               <p className="text-base sm:text-[17px] text-[#565B56] leading-[1.7] max-w-xl">

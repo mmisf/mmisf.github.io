@@ -132,6 +132,9 @@ export interface ISiteContentRepository {
   /** null bila Super Admin belum pernah menyimpan (Beranda memakai isi bawaan). */
   getHomepage(): Promise<Partial<HomepageContent> | null>;
   saveHomepage(content: Omit<HomepageContent, 'updatedAt'>): Promise<HomepageContent>;
+  /** Semua dokumen konten halaman (selain Beranda), dikelompokkan per ID halaman. */
+  getPages(): Promise<Record<string, Record<string, unknown>>>;
+  savePage(pageId: string, values: Record<string, string>): Promise<Record<string, string>>;
 }
 
 export interface ISettingsRepository {

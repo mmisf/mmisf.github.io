@@ -347,6 +347,174 @@ service cloud.firestore {
         && isValidString(data.updatedAt, 10, 40);
     }
 
+    // <generated:page-content> — JANGAN DIEDIT MANUAL, jalankan: npm run rules:generate
+    function isValidPageContent_about(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['kicker', 'title', 'overviewTitle', 'overviewParagraph1', 'overviewParagraph2', 'image', 'imageAlt', 'imageCaption', 'historyTitle', 'historyText', 'visionKicker', 'visionTitle', 'visionText', 'missionKicker', 'missionTitle', 'missionItems', 'objectivesKicker', 'objectivesTitle', 'objective1Title', 'objective1Text', 'objective2Title', 'objective2Text', 'objective3Title', 'objective3Text', 'objective4Title', 'objective4Text', 'closingText', 'closingButton', 'updatedAt'])
+        && isValidString(data.updatedAt, 10, 40)
+        && isOptionalString(data, 'kicker', 80)
+        && isOptionalString(data, 'title', 160)
+        && isOptionalString(data, 'overviewTitle', 120)
+        && isOptionalString(data, 'overviewParagraph1', 2000)
+        && isOptionalString(data, 'overviewParagraph2', 2000)
+        && isOptionalSafeUrl(data, 'image', 1000)
+        && isOptionalString(data, 'imageAlt', 200)
+        && isOptionalString(data, 'imageCaption', 200)
+        && isOptionalString(data, 'historyTitle', 120)
+        && isOptionalString(data, 'historyText', 5000)
+        && isOptionalString(data, 'visionKicker', 80)
+        && isOptionalString(data, 'visionTitle', 120)
+        && isOptionalString(data, 'visionText', 2000)
+        && isOptionalString(data, 'missionKicker', 80)
+        && isOptionalString(data, 'missionTitle', 120)
+        && isOptionalString(data, 'missionItems', 3000)
+        && isOptionalString(data, 'objectivesKicker', 80)
+        && isOptionalString(data, 'objectivesTitle', 120)
+        && isOptionalString(data, 'objective1Title', 120)
+        && isOptionalString(data, 'objective1Text', 600)
+        && isOptionalString(data, 'objective2Title', 120)
+        && isOptionalString(data, 'objective2Text', 600)
+        && isOptionalString(data, 'objective3Title', 120)
+        && isOptionalString(data, 'objective3Text', 600)
+        && isOptionalString(data, 'objective4Title', 120)
+        && isOptionalString(data, 'objective4Text', 600)
+        && isOptionalString(data, 'closingText', 200)
+        && isOptionalString(data, 'closingButton', 60);
+    }
+
+    function isValidPageContent_programs(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['kicker', 'title', 'description', 'ctaLabel', 'updatedAt'])
+        && isValidString(data.updatedAt, 10, 40)
+        && isOptionalString(data, 'kicker', 80)
+        && isOptionalString(data, 'title', 160)
+        && isOptionalString(data, 'description', 600)
+        && isOptionalString(data, 'ctaLabel', 40);
+    }
+
+    function isValidPageContent_events(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['kicker', 'title', 'description', 'updatedAt'])
+        && isValidString(data.updatedAt, 10, 40)
+        && isOptionalString(data, 'kicker', 80)
+        && isOptionalString(data, 'title', 160)
+        && isOptionalString(data, 'description', 600);
+    }
+
+    function isValidPageContent_articles(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['kicker', 'title', 'description', 'updatedAt'])
+        && isValidString(data.updatedAt, 10, 40)
+        && isOptionalString(data, 'kicker', 80)
+        && isOptionalString(data, 'title', 160)
+        && isOptionalString(data, 'description', 600);
+    }
+
+    function isValidPageContent_gallery(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['kicker', 'title', 'description', 'updatedAt'])
+        && isValidString(data.updatedAt, 10, 40)
+        && isOptionalString(data, 'kicker', 80)
+        && isOptionalString(data, 'title', 160)
+        && isOptionalString(data, 'description', 600);
+    }
+
+    function isValidPageContent_organization(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['kicker', 'title', 'description', 'updatedAt'])
+        && isValidString(data.updatedAt, 10, 40)
+        && isOptionalString(data, 'kicker', 80)
+        && isOptionalString(data, 'title', 160)
+        && isOptionalString(data, 'description', 600);
+    }
+
+    function isValidPageContent_join(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['kicker', 'title', 'description', 'stepsTitle', 'step1Title', 'step1Text', 'step2Title', 'step2Text', 'step3Title', 'step3Text', 'updatedAt'])
+        && isValidString(data.updatedAt, 10, 40)
+        && isOptionalString(data, 'kicker', 80)
+        && isOptionalString(data, 'title', 160)
+        && isOptionalString(data, 'description', 600)
+        && isOptionalString(data, 'stepsTitle', 120)
+        && isOptionalString(data, 'step1Title', 120)
+        && isOptionalString(data, 'step1Text', 600)
+        && isOptionalString(data, 'step2Title', 120)
+        && isOptionalString(data, 'step2Text', 600)
+        && isOptionalString(data, 'step3Title', 120)
+        && isOptionalString(data, 'step3Text', 600);
+    }
+
+    function isValidPageContent_contact(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['kicker', 'title', 'description', 'mapTitle', 'mapText', 'mapLink', 'mapLinkLabel', 'updatedAt'])
+        && isValidString(data.updatedAt, 10, 40)
+        && isOptionalString(data, 'kicker', 80)
+        && isOptionalString(data, 'title', 160)
+        && isOptionalString(data, 'description', 600)
+        && isOptionalString(data, 'mapTitle', 120)
+        && isOptionalString(data, 'mapText', 600)
+        && isOptionalSafeUrl(data, 'mapLink', 1000)
+        && isOptionalString(data, 'mapLinkLabel', 60);
+    }
+
+    function isValidPageContent_branding(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['logoImage', 'logoImageDark', 'showNameWithLogo', 'favicon', 'siteTitle', 'siteDescription', 'updatedAt'])
+        && isValidString(data.updatedAt, 10, 40)
+        && isOptionalSafeUrl(data, 'logoImage', 1000)
+        && isOptionalSafeUrl(data, 'logoImageDark', 1000)
+        && (!('showNameWithLogo' in data) || data.showNameWithLogo in ['true', 'false'])
+        && isOptionalSafeUrl(data, 'favicon', 1000)
+        && isOptionalString(data, 'siteTitle', 120)
+        && isOptionalString(data, 'siteDescription', 300);
+    }
+
+    function isValidPageContent_navigation(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly(['navHome', 'navAbout', 'navPrograms', 'navEvents', 'navArticles', 'navGallery', 'navOrganization', 'navContact', 'navDashboard', 'navCta', 'footerTagline', 'footerDescription', 'footerNavTitle', 'footerNavAbout', 'footerNavPrograms', 'footerNavEvents', 'footerNavArticles', 'footerNavGallery', 'footerOrgTitle', 'footerOrgStructure', 'footerOrgJoin', 'footerOrgContact', 'footerDashboardButton', 'footerContactTitle', 'footerCopyright', 'footerBottomRight', 'updatedAt'])
+        && isValidString(data.updatedAt, 10, 40)
+        && isOptionalString(data, 'navHome', 40)
+        && isOptionalString(data, 'navAbout', 40)
+        && isOptionalString(data, 'navPrograms', 40)
+        && isOptionalString(data, 'navEvents', 40)
+        && isOptionalString(data, 'navArticles', 40)
+        && isOptionalString(data, 'navGallery', 40)
+        && isOptionalString(data, 'navOrganization', 40)
+        && isOptionalString(data, 'navContact', 40)
+        && isOptionalString(data, 'navDashboard', 40)
+        && isOptionalString(data, 'navCta', 40)
+        && isOptionalString(data, 'footerTagline', 300)
+        && isOptionalString(data, 'footerDescription', 600)
+        && isOptionalString(data, 'footerNavTitle', 40)
+        && isOptionalString(data, 'footerNavAbout', 60)
+        && isOptionalString(data, 'footerNavPrograms', 60)
+        && isOptionalString(data, 'footerNavEvents', 60)
+        && isOptionalString(data, 'footerNavArticles', 60)
+        && isOptionalString(data, 'footerNavGallery', 60)
+        && isOptionalString(data, 'footerOrgTitle', 40)
+        && isOptionalString(data, 'footerOrgStructure', 60)
+        && isOptionalString(data, 'footerOrgJoin', 60)
+        && isOptionalString(data, 'footerOrgContact', 60)
+        && isOptionalString(data, 'footerDashboardButton', 40)
+        && isOptionalString(data, 'footerContactTitle', 40)
+        && isOptionalString(data, 'footerCopyright', 200)
+        && isOptionalString(data, 'footerBottomRight', 200);
+    }
+
+    function isValidPageContent(docId, data) {
+      return (docId == 'about' && isValidPageContent_about(data))
+        || (docId == 'programs' && isValidPageContent_programs(data))
+        || (docId == 'events' && isValidPageContent_events(data))
+        || (docId == 'articles' && isValidPageContent_articles(data))
+        || (docId == 'gallery' && isValidPageContent_gallery(data))
+        || (docId == 'organization' && isValidPageContent_organization(data))
+        || (docId == 'join' && isValidPageContent_join(data))
+        || (docId == 'contact' && isValidPageContent_contact(data))
+        || (docId == 'branding' && isValidPageContent_branding(data))
+        || (docId == 'navigation' && isValidPageContent_navigation(data));
+    }
+    // </generated:page-content>
+
     function isValidSettingsPayload(data) {
       return data.keys().hasAll([
           'organizationName', 'shortName', 'registrationOpenGlobally',
@@ -603,11 +771,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // siteContent: isi Beranda. Dibaca publik; hanya Super Admin (aktif) yang dapat mengubah.
+    // siteContent: isi halaman publik (Beranda & halaman lain). Dibaca publik;
+    // hanya Super Admin (aktif) yang dapat mengubah, dengan skema per halaman.
     match /siteContent/{docId} {
-      allow get: if docId == 'homepage';
-      allow list: if false;
-      allow create, update: if docId == 'homepage' && isSuperAdmin() && isValidHomepagePayload(request.resource.data);
+      allow get, list: if true;
+      allow create, update: if isSuperAdmin() && (
+        (docId == 'homepage' && isValidHomepagePayload(request.resource.data))
+        || isValidPageContent(docId, request.resource.data)
+      );
       allow delete: if false;
     }
 

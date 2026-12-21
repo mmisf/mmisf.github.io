@@ -1,5 +1,6 @@
 import { doc, getDoc, orderBy, where, writeBatch } from 'firebase/firestore';
 import { HOMEPAGE_DOC_ID } from '@/src/config/homepage';
+import { getPageFields } from '@/src/config/pageContent';
 import { SITE_CONFIG } from '@/src/config/site';
 import { getFirebaseServices } from '@/src/services/firebase/app';
 import {
@@ -423,6 +424,29 @@ export function createFirebaseRepositoryBundle(): IRepositoryBundle {
         await setDocumentById<HomepageContent & { id: string }>(
           FIRESTORE_COLLECTIONS.siteContent,
           HOMEPAGE_DOC_ID,
+          payload,
+          false
+        );
+        return payload;
+      },
+      getPages: async () => {
+        const docs = await listCollectionDocs<{ id: string } & Record<string, unknown>>(
+          FIRESTORE_COLLECTIONS.siteContent
+        );
+        const out: Record<string, Record<string, unknown>> = {};
+        for (const { id, ...rest } of docs) {
+          if (id !== HOMEPAGE_DOC_ID) out[id] = rest;
+        }
+        return out;
+      },
+      savePage: async (pageId, values) => {
+        // Hanya field yang terdaftar di skema yang dikirim (aturan Firestore memakai hasOnly).
+        const payload: Record<string, string> = {};
+        for (const f of getPageFields(pageId)) payload[f.key] = values[f.key] ?? '';
+        payload.updatedAt = new Date().toISOString();
+        await setDocumentById<{ id: string } & Record<string, string>>(
+          FIRESTORE_COLLECTIONS.siteContent,
+          pageId,
           payload,
           false
         );

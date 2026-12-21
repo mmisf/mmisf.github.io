@@ -70,7 +70,7 @@ function Section({ title, description, children }: { title: string; description:
   );
 }
 
-export function AdminHomepagePage() {
+export function AdminHomepagePage({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void } = {}) {
   const { homepageContent, saveHomepageContent, currentUser, dataSource, loading, notify } = useDataStore();
   const isFirebaseMode = dataSource === 'firebase';
   const canEdit = !isFirebaseMode || currentUser?.role === 'super_admin';
@@ -89,6 +89,7 @@ export function AdminHomepagePage() {
     () => JSON.stringify(draft) !== JSON.stringify(toDraft(homepageContent)),
     [draft, homepageContent]
   );
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setValue = (idx: number, key: 'title' | 'description', value: string) =>

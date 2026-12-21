@@ -4,8 +4,10 @@ import { ArticleCard } from '@/src/components/cards/ArticleCard';
 import { EmptyState, LoadingState, PreviewDataNotice } from '@/src/components/common/StateViews';
 import { ARTICLE_CATEGORIES } from '@/src/config/site';
 import { useDataStore } from '@/src/hooks/useDataStore';
+import { usePageContent } from '@/src/hooks/useSiteContent';
 
 export function ArticlesPage() {
+  const pc = usePageContent('articles');
   const { articles, loading } = useDataStore();
   const [category, setCategory] = useState('Semua');
   const [query, setQuery] = useState('');
@@ -43,14 +45,13 @@ export function ArticlesPage() {
     <div>
       <section className="bg-[#F5F1E8] geometric-lattice border-b border-[#E0D8C8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <p className="section-kicker mb-3">Berita & Publikasi</p>
+          <p className="section-kicker mb-3">{pc.kicker}</p>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#103629] leading-[1.12]">
-            Artikel & catatan komunitas
+            {pc.title}
           </h1>
-          <p className="mt-4 text-base text-[#5A5F5A] max-w-2xl leading-relaxed">
-            Kumpulan tulisan kajian, liputan kegiatan, opini pemuda, serta pengumuman penting bagi
-            anggota dan masyarakat.
-          </p>
+          {pc.description.trim() && (
+            <p className="mt-4 text-base text-[#5A5F5A] max-w-2xl leading-relaxed whitespace-pre-line">{pc.description}</p>
+          )}
         </div>
       </section>
 
