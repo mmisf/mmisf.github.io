@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { PublicLink } from '@/src/components/common/PublicLink';
 import {
   IconAlertTriangleFilled,
   IconCircleCheckFilled,
@@ -73,9 +73,9 @@ export function PendingAccessView({ account, checking, onRefresh, onSignOut }: P
         className="w-full max-w-lg bg-white border border-[#E0D8C8] rounded-2xl p-6 sm:p-8 space-y-6 shadow-[0_18px_50px_-24px_rgba(16,54,41,0.22)]"
       >
         <div className="flex items-center justify-between gap-3">
-          <Link to="/" className="inline-flex items-center gap-2.5 text-[#103629] font-heading font-bold">
+          <PublicLink to="/" className="inline-flex items-center gap-2.5 text-[#103629] font-heading font-bold">
             <SiteLogo size={28} withName />
-          </Link>
+          </PublicLink>
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border ${
               isPending

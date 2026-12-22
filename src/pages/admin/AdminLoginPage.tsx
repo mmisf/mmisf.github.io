@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { PublicLink } from '@/src/components/common/PublicLink';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   IconAlertCircleFilled,
   IconBrandGoogleFilled,
@@ -181,12 +182,12 @@ export function AdminLoginPage() {
         {/* Panel Identitas Pengurus */}
         <aside className="lg:col-span-5 bg-[#103629] text-[#F5F1E8] p-7 sm:p-9 lg:p-10 flex flex-col justify-between gap-8 relative overflow-hidden">
           <div className="space-y-6 relative z-10">
-            <Link
+            <PublicLink
               to="/"
               className="inline-flex items-center gap-3 text-white font-heading font-bold text-lg"
             >
               <SiteLogo variant="light" size={34} withName />
-            </Link>
+            </PublicLink>
 
             <div className="space-y-3 pt-2">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D5B778]">
@@ -232,13 +233,13 @@ export function AdminLoginPage() {
               <IconLockFilled size={14} />
               <span>Area Pengurus</span>
             </div>
-            <Link
+            <PublicLink
               to="/"
               className="inline-flex items-center gap-1 text-xs font-medium text-[#565B56] hover:text-[#174D38] transition-colors"
             >
               <IconCircleArrowLeftFilled size={16} />
               Kembali ke Situs
-            </Link>
+            </PublicLink>
           </div>
 
           <div>

@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import {
   IconBrandInstagramFilled,
   IconBrandWhatsappFilled,
-  IconLayoutDashboardFilled,
   IconMailFilled,
   IconMapPinFilled,
 } from '@tabler/icons-react';
@@ -87,17 +86,6 @@ export function Footer() {
                   {f.footerOrgContact}
                 </Link>
               </li>
-              {f.footerDashboardButton.trim() && (
-              <li className="pt-2">
-                <Link
-                  to="/admin"
-                  className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#174D38] hover:bg-[#1E5F46] text-[#F5F1E8] text-xs font-semibold editorial-btn border border-[#D5B778]/25"
-                >
-                  <IconLayoutDashboardFilled size={16} className="text-[#D5B778]" />
-                  <span>{f.footerDashboardButton}</span>
-                </Link>
-              </li>
-              )}
             </ul>
           </div>
 

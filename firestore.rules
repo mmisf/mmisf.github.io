@@ -471,7 +471,7 @@ service cloud.firestore {
 
     function isValidPageContent_navigation(data) {
       return data.keys().hasAll(['updatedAt'])
-        && data.keys().hasOnly(['navHome', 'navAbout', 'navPrograms', 'navEvents', 'navArticles', 'navGallery', 'navOrganization', 'navContact', 'navDashboard', 'navCta', 'footerTagline', 'footerDescription', 'footerNavTitle', 'footerNavAbout', 'footerNavPrograms', 'footerNavEvents', 'footerNavArticles', 'footerNavGallery', 'footerOrgTitle', 'footerOrgStructure', 'footerOrgJoin', 'footerOrgContact', 'footerDashboardButton', 'footerContactTitle', 'footerCopyright', 'footerBottomRight', 'updatedAt'])
+        && data.keys().hasOnly(['navHome', 'navAbout', 'navPrograms', 'navEvents', 'navArticles', 'navGallery', 'navOrganization', 'navContact', 'navCta', 'footerTagline', 'footerDescription', 'footerNavTitle', 'footerNavAbout', 'footerNavPrograms', 'footerNavEvents', 'footerNavArticles', 'footerNavGallery', 'footerOrgTitle', 'footerOrgStructure', 'footerOrgJoin', 'footerOrgContact', 'footerContactTitle', 'footerCopyright', 'footerBottomRight', 'updatedAt'])
         && isValidString(data.updatedAt, 10, 40)
         && isOptionalString(data, 'navHome', 40)
         && isOptionalString(data, 'navAbout', 40)
@@ -481,7 +481,6 @@ service cloud.firestore {
         && isOptionalString(data, 'navGallery', 40)
         && isOptionalString(data, 'navOrganization', 40)
         && isOptionalString(data, 'navContact', 40)
-        && isOptionalString(data, 'navDashboard', 40)
         && isOptionalString(data, 'navCta', 40)
         && isOptionalString(data, 'footerTagline', 300)
         && isOptionalString(data, 'footerDescription', 600)
@@ -495,7 +494,6 @@ service cloud.firestore {
         && isOptionalString(data, 'footerOrgStructure', 60)
         && isOptionalString(data, 'footerOrgJoin', 60)
         && isOptionalString(data, 'footerOrgContact', 60)
-        && isOptionalString(data, 'footerDashboardButton', 40)
         && isOptionalString(data, 'footerContactTitle', 40)
         && isOptionalString(data, 'footerCopyright', 200)
         && isOptionalString(data, 'footerBottomRight', 200);

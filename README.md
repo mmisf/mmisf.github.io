@@ -32,12 +32,13 @@ Hasilnya ada di folder `dist/`.
 
 ## Deploy ke GitHub Pages (otomatis)
 
-Website tayang di https://mmisf.github.io. Setiap push ke branch `main` menjalankan workflow `.github/workflows/deploy.yml`, yang mem-build proyek lalu menayangkan hasilnya ke GitHub Pages.
+Website tayang di https://mmisf.my.id (domain kustom untuk GitHub Pages `mmisf.github.io`). Setiap push ke branch `main` menjalankan workflow `.github/workflows/deploy.yml`, yang mem-build proyek lalu menayangkan hasilnya ke GitHub Pages.
 
 Pengaturan yang dibutuhkan (cukup sekali):
 
 1. Repo **Settings → Pages → Source**: pilih **GitHub Actions**.
-2. Firebase Console → **Authentication → Settings → Authorized domains**: tambahkan `mmisf.github.io` supaya login admin bisa dipakai di domain ini.
+2. Firebase Console → **Authentication → Settings → Authorized domains**: tambahkan `mmisf.my.id` (dan `mmisf.github.io`) supaya login admin bisa dipakai di domain tersebut.
+3. Repo **Settings → Pages → Custom domain**: isi `mmisf.my.id`, lalu centang **Enforce HTTPS**.
 
 ## Deploy ke Firebase Hosting (alternatif)
 
@@ -50,6 +51,38 @@ firebase deploy --only hosting,firestore,storage
 
 Proyek Firebase yang dipakai sudah diatur di `.firebaserc` dan `firebase.json`.
 
+## Panel admin terpisah (admin.mmisf.my.id)
+
+Satu kode menghasilkan dua situs:
+
+| Situs | Alamat | Isi |
+| --- | --- | --- |
+| Publik | https://mmisf.my.id | Halaman publik saja, tanpa kode panel admin |
+| Panel admin | https://admin.mmisf.my.id | Login & dashboard pengurus (tidak diindeks mesin pencari) |
+
+Mode build diatur oleh `VITE_APP_MODE` (`public` / `admin`; tanpa nilai = keduanya, dipakai `npm run dev`). Workflow `.github/workflows/deploy.yml` membangun keduanya: situs publik ke GitHub Pages repo ini, dan panel admin ke branch `gh-pages` di repo **mmisf/panel**.
+
+Selama secret `ADMIN_DEPLOY_KEY` belum diisi, situs publik **tetap** memuat panel admin di `/admin`, supaya akses tidak hilang selama setup.
+
+### Setup (sekali saja)
+
+1. **Buat repo** `panel` di organisasi mmisf: **Public**, kosong (tanpa README).
+2. **Buat kunci deploy** di Terminal Mac:
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C "deploy panel admin" -f ~/Desktop/mmisf_panel_key
+   ```
+   Perintah ini menghasilkan dua file di Desktop: `mmisf_panel_key` (rahasia) dan `mmisf_panel_key.pub` (publik).
+3. Buka repo **mmisf/panel → Settings → Deploy keys → Add deploy key**. Beri judul `deploy`, tempel isi `mmisf_panel_key.pub`, lalu centang **Allow write access**.
+4. Buka repo **mmisf/mmisf.github.io → Settings → Secrets and variables → Actions → New repository secret**. Isi nama `ADMIN_DEPLOY_KEY`, lalu tempel seluruh isi file `mmisf_panel_key` (termasuk baris `-----BEGIN…` dan `…END-----`). Setelah itu hapus kedua file kunci dari Desktop.
+5. Jalankan workflow: buka tab **Actions → Deploy ke GitHub Pages → Run workflow**, lalu tunggu sampai ✅. Branch `gh-pages` akan muncul di repo `panel`.
+6. Buka repo **mmisf/panel → Settings → Pages**:
+   - **Source**: Deploy from a branch, branch `gh-pages`, folder `/ (root)`.
+   - **Custom domain**: `admin.mmisf.my.id`, lalu centang **Enforce HTTPS** setelah tersedia.
+7. **DNS** domain `mmisf.my.id`: tambahkan record **CNAME** dengan nama `admin` yang mengarah ke `mmisf.github.io`.
+8. **Firebase Console → Authentication → Settings → Authorized domains**: tambahkan `admin.mmisf.my.id`.
+
+Pengurus perlu login ulang di alamat baru (sesi login per domain). Keamanan data tetap dijaga `firestore.rules`; alamat terpisah hanya menyembunyikan panel admin dari situs publik.
+
 ## Konten Halaman (khusus Super Admin)
 
 Semua teks dan foto di halaman publik bisa diubah lewat **Dashboard → Konten Halaman**, yang punya satu tab per halaman:
@@ -60,7 +93,7 @@ Semua teks dan foto di halaman publik bisa diubah lewat **Dashboard → Konten H
 - **Bergabung:** judul halaman dan tiga Tahapan Tinjauan.
 - **Kontak:** judul halaman dan kotak peta, termasuk link Google Maps.
 - **Logo & Ikon:** logo untuk latar terang (Navbar, login) dan latar gelap (Footer, sidebar dashboard), pilihan menampilkan nama di samping logo, ikon tab browser (favicon), judul tab browser, dan deskripsi untuk mesin pencari. Kalau dikosongkan, dipakai logo resmi bawaan (`public/logo.png`, `public/logo-light.png`) dan `public/favicon.png`.
-- **Navbar & Footer:** semua tulisan menu, tombol utama, judul dan tautan kolom Footer, tombol dashboard (bisa disembunyikan), teks hak cipta (penanda `{year}` = tahun berjalan), dan teks kanan bawah.
+- **Navbar & Footer:** semua tulisan menu, tombol utama, judul dan tautan kolom Footer, teks hak cipta (penanda `{year}` = tahun berjalan), dan teks kanan bawah.
 
 Nama organisasi, nama singkat, lokasi, deskripsi singkat, dan kontak diatur di **Pengaturan Umum**, lalu dipakai di semua halaman, Navbar, dan Footer. Di teks halaman bisa dipakai penanda `{name}`, `{shortName}`, `{location}`, `{locationShort}`, `{description}`, dan `{year}`, yang otomatis diganti dengan nilai tersebut.
 

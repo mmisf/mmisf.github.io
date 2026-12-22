@@ -725,13 +725,6 @@
               "default": "Kontak"
             },
             {
-              "key": "navDashboard",
-              "label": "Dashboard Pengurus (menu HP)",
-              "type": "text",
-              "max": 40,
-              "default": "Dashboard Pengurus"
-            },
-            {
               "key": "navCta",
               "label": "Tombol utama",
               "type": "text",
@@ -838,15 +831,6 @@
               "type": "text",
               "max": 60,
               "default": "Hubungi Organisasi"
-            },
-            {
-              "key": "footerDashboardButton",
-              "label": "Tombol dashboard",
-              "type": "text",
-              "max": 40,
-              "default": "Dashboard Pengurus",
-              "optional": true,
-              "hint": "Kosongkan untuk menyembunyikan tombol menuju dashboard."
             }
           ]
         },

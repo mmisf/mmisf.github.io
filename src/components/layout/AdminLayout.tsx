@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PublicLink } from '@/src/components/common/PublicLink';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   IconArticleFilled,
@@ -153,13 +154,13 @@ export function AdminLayout() {
         </nav>
 
         <div className="p-4 border-t border-white/10 space-y-2 shrink-0">
-          <Link
+          <PublicLink
             to="/"
             className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#F5F1E8]/80 hover:text-white hover:bg-white/5 rounded-md transition-colors"
           >
             <IconExternalLinkFilled size={16} />
             <span>Lihat Situs Publik</span>
-          </Link>
+          </PublicLink>
           <button
             type="button"
             onClick={signOutPreview}
@@ -219,14 +220,14 @@ export function AdminLayout() {
                   <p className="text-xs font-semibold text-[#292D29] truncate">{currentUser.name}</p>
                   <p className="text-[11px] text-[#565B56] truncate">{currentUser.email}</p>
                 </div>
-                <Link
+                <PublicLink
                   to="/"
                   onClick={() => setMenuOpen(false)}
                   className="flex items-center gap-2 px-3.5 py-2 text-xs text-[#292D29] hover:bg-[#F5F1E8]"
                 >
                   <IconExternalLinkFilled size={15} />
                   Buka Situs Publik
-                </Link>
+                </PublicLink>
                 <button
                   type="button"
                   onClick={() => {

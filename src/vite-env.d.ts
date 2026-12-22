@@ -2,6 +2,9 @@
 
 interface ImportMetaEnv {
   readonly VITE_DATA_SOURCE?: 'mock' | 'firebase';
+  readonly VITE_APP_MODE?: 'public' | 'admin' | 'all';
+  readonly VITE_PUBLIC_SITE_URL?: string;
+  readonly VITE_ADMIN_SITE_URL?: string;
   readonly VITE_FIREBASE_API_KEY?: string;
   readonly VITE_FIREBASE_AUTH_DOMAIN?: string;
   readonly VITE_FIREBASE_DATABASE_URL?: string;

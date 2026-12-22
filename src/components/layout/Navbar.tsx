@@ -16,7 +16,6 @@ export function Navbar() {
   const MOBILE_EXTRA_NAV = [
     { to: '/kepengurusan', label: nav.navOrganization },
     { to: '/kontak', label: nav.navContact },
-    { to: '/admin', label: nav.navDashboard },
   ];
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);

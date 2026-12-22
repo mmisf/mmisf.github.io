@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { PublicLink } from '@/src/components/common/PublicLink';
 import { Link, useSearchParams } from 'react-router-dom';
 import { IconDeviceFloppy, IconExternalLink, IconInfoCircleFilled, IconLockFilled, IconRestore } from '@tabler/icons-react';
 import { ImageUploadField } from '@/src/components/admin/ImageUploadField';
@@ -152,13 +153,13 @@ function PageContentEditor({ pageId, onDirtyChange }: { pageId: string; onDirtyC
             <span className="block text-xs mt-1">Belum pernah diubah — menampilkan isi bawaan.</span>
           )}
         </p>
-        <Link
+        <PublicLink
           to={def.path}
-          target="_blank"
+          newTab
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#174D38] editorial-link whitespace-nowrap"
         >
           Lihat halaman <IconExternalLink size={15} />
-        </Link>
+        </PublicLink>
       </div>
 
       {def.groups.map((group) => (

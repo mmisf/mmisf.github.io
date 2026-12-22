@@ -105,7 +105,9 @@ describe('Logo & Ikon, Navbar & Footer', () => {
     expect(validatePageContent('branding', { ...v, showNameWithLogo: 'false' })).toBeNull();
     expect(validatePageContent('branding', { ...v, showNameWithLogo: 'mungkin' })).toMatch(/tidak valid/);
   });
-  it('tombol dashboard di footer bisa disembunyikan (opsional)', () => {
-    expect(resolvePageContent('navigation', { footerDashboardButton: '' }).footerDashboardButton).toBe('');
+  it('tautan ke dashboard pengurus tidak lagi ada di situs publik', () => {
+    const keys = getPageFields('navigation').map((f) => f.key);
+    expect(keys).not.toContain('navDashboard');
+    expect(keys).not.toContain('footerDashboardButton');
   });
 });

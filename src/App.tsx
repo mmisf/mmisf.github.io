@@ -8,6 +8,7 @@ import { LoadingState } from '@/src/components/common/StateViews';
 import { ToastContainer } from '@/src/components/common/ToastContainer';
 import { PublicLayout } from '@/src/components/layout/PublicLayout';
 import { AdminLayout } from '@/src/components/layout/AdminLayout';
+import { publicUrl } from '@/src/config/appMode';
 
 import { HomePage } from '@/src/pages/public/HomePage';
 import { AboutPage } from '@/src/pages/public/AboutPage';
@@ -21,50 +22,65 @@ import { OrganizationPage } from '@/src/pages/public/OrganizationPage';
 import { JoinPage } from '@/src/pages/public/JoinPage';
 import { ContactPage } from '@/src/pages/public/ContactPage';
 
-const AdminLoginPage = lazy(() =>
+const AdminLoginPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
 );
-const AdminOverviewPage = lazy(() =>
+const AdminOverviewPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminOverviewPage').then((m) => ({ default: m.AdminOverviewPage }))
 );
-const AdminArticlesPage = lazy(() =>
+const AdminArticlesPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminArticlesPage').then((m) => ({ default: m.AdminArticlesPage }))
 );
-const AdminEventsPage = lazy(() =>
+const AdminEventsPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminEventsPage').then((m) => ({ default: m.AdminEventsPage }))
 );
-const AdminGalleryPage = lazy(() =>
+const AdminGalleryPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminGalleryPage').then((m) => ({ default: m.AdminGalleryPage }))
 );
-const AdminOrganizationPage = lazy(() =>
+const AdminOrganizationPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminOrganizationPage').then((m) => ({
     default: m.AdminOrganizationPage,
   }))
 );
-const AdminMembershipsPage = lazy(() =>
+const AdminMembershipsPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminMembershipsPage').then((m) => ({
     default: m.AdminMembershipsPage,
   }))
 );
-const AdminAnnouncementsPage = lazy(() =>
+const AdminAnnouncementsPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminAnnouncementsPage').then((m) => ({
     default: m.AdminAnnouncementsPage,
   }))
 );
-const AdminUsersPage = lazy(() =>
+const AdminUsersPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage }))
 );
-const AdminRegistrationsPage = lazy(() =>
+const AdminRegistrationsPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminRegistrationsPage').then((m) => ({
     default: m.AdminRegistrationsPage,
   }))
 );
-const AdminContentPage = lazy(() =>
+const AdminContentPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminContentPage').then((m) => ({ default: m.AdminContentPage }))
 );
-const AdminSettingsPage = lazy(() =>
+const AdminSettingsPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage }))
 );
+
+// Ditentukan saat build (VITE_APP_MODE). Nilainya konstan, jadi bagian yang tidak dipakai
+// (mis. seluruh panel admin di situs publik) dibuang dari hasil build.
+const SHOW_PUBLIC = import.meta.env.VITE_APP_MODE !== 'admin';
+const SHOW_ADMIN = import.meta.env.VITE_APP_MODE !== 'public';
+const ADMIN_ONLY = import.meta.env.VITE_APP_MODE === 'admin';
+
+/** Di situs admin, alamat halaman publik diarahkan ke situs publik. */
+function RedirectToPublicSite() {
+  const { pathname, search, hash } = useLocation();
+  useEffect(() => {
+    window.location.replace(publicUrl(pathname) + search + hash);
+  }, [pathname, search, hash]);
+  return <LoadingState label="Mengalihkan ke situs publik..." />;
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -92,7 +108,8 @@ export default function App() {
             <SiteHead />
             <Suspense fallback={<AdminRouteFallback />}>
               <Routes>
-                {/* Public Website Routes */}
+                {/* Situs publik (mmisf.my.id) */}
+                {SHOW_PUBLIC && (
                 <Route element={<PublicLayout />}>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/tentang" element={<AboutPage />} />
@@ -106,8 +123,11 @@ export default function App() {
                   <Route path="/bergabung" element={<JoinPage />} />
                   <Route path="/kontak" element={<ContactPage />} />
                 </Route>
+                )}
 
-                {/* Admin Auth */}
+                {/* Panel pengurus (admin.mmisf.my.id) */}
+                {SHOW_ADMIN && (
+                  <>
                 <Route path="/admin/login" element={<AdminLoginPage />} />
 
                 {/* Protected Admin Dashboard Routes */}
@@ -125,9 +145,17 @@ export default function App() {
                   <Route path="beranda" element={<Navigate to="/admin/konten?halaman=beranda" replace />} />
                   <Route path="pengaturan" element={<AdminSettingsPage />} />
                 </Route>
+                  </>
+                )}
 
-                {/* Catch-all fallback */}
-                <Route path="*" element={<Navigate to="/" replace />} />
+                {ADMIN_ONLY ? (
+                  <>
+                    <Route path="/" element={<Navigate to="/admin" replace />} />
+                    <Route path="*" element={<RedirectToPublicSite />} />
+                  </>
+                ) : (
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                )}
               </Routes>
             </Suspense>
             <ToastContainer />

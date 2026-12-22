@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { PublicLink } from '@/src/components/common/PublicLink';
 import { IconDeviceFloppy, IconExternalLink, IconLockFilled, IconRestore } from '@tabler/icons-react';
 import { ImageUploadField } from '@/src/components/admin/ImageUploadField';
 import { ConfirmDialog } from '@/src/components/common/ConfirmDialog';
@@ -141,13 +141,13 @@ export function AdminHomepagePage({ onDirtyChange }: { onDirtyChange?: (dirty: b
             <span className="block text-xs mt-1">Terakhir disimpan: {formatDateID(homepageContent.updatedAt)}</span>
           )}
         </p>
-        <Link
+        <PublicLink
           to="/"
-          target="_blank"
+          newTab
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#174D38] editorial-link whitespace-nowrap"
         >
           Lihat Beranda <IconExternalLink size={15} />
-        </Link>
+        </PublicLink>
       </div>
 
       <Section title="Bagian Utama (Hero)" description="Bagian paling atas Beranda: foto besar dan deskripsi singkat.">
