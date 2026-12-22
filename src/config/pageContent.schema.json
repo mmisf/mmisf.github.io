@@ -608,7 +608,7 @@
               "max": 1000,
               "default": "",
               "optional": true,
-              "hint": "Dipakai di Navbar dan halaman login. Kosongkan untuk memakai logo bawaan. Disarankan PNG/WebP transparan, tinggi minimal 96 px."
+              "hint": "Dipakai di Navbar dan halaman login. Kosongkan untuk memakai logo resmi bawaan (public/logo.png). Disarankan PNG/WebP transparan, tinggi minimal 96 px."
             },
             {
               "key": "logoImageDark",
@@ -617,7 +617,7 @@
               "max": 1000,
               "default": "",
               "optional": true,
-              "hint": "Dipakai di Footer dan sidebar dashboard yang berlatar hijau tua. Kosongkan untuk memakai logo latar terang."
+              "hint": "Dipakai di Footer dan sidebar dashboard yang berlatar hijau tua. Kosongkan untuk memakai versi krem dari logo resmi (public/logo-light.png)."
             },
             {
               "key": "showNameWithLogo",
@@ -639,7 +639,7 @@
               "max": 1000,
               "default": "",
               "optional": true,
-              "hint": "Gambar persegi, disarankan PNG 512×512 px. Kosongkan untuk memakai ikon bawaan."
+              "hint": "Gambar persegi, disarankan PNG 512×512 px. Kosongkan untuk memakai ikon bawaan (public/favicon.png)."
             },
             {
               "key": "siteTitle",

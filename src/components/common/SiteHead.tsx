@@ -3,7 +3,8 @@ import { useDataStoreOptional } from '@/src/hooks/useDataStore';
 import { usePageContent } from '@/src/hooks/useSiteContent';
 import { normalizeImageUrl } from '@/src/utils/format';
 
-const DEFAULT_FAVICON = '/favicon.svg';
+const DEFAULT_FAVICON = '/favicon.png';
+const DEFAULT_APPLE_ICON = '/apple-touch-icon.png';
 
 function setLink(rel: string, href: string) {
   let el = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
@@ -42,9 +43,9 @@ export function SiteHead() {
 
   useEffect(() => {
     if (!ready) return;
-    const href = branding.favicon.trim() ? normalizeImageUrl(branding.favicon) : DEFAULT_FAVICON;
-    setLink('icon', href);
-    setLink('apple-touch-icon', href);
+    const custom = branding.favicon.trim() ? normalizeImageUrl(branding.favicon) : '';
+    setLink('icon', custom || DEFAULT_FAVICON);
+    setLink('apple-touch-icon', custom || DEFAULT_APPLE_ICON);
   }, [ready, branding.favicon]);
 
   return null;

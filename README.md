@@ -59,7 +59,7 @@ Semua teks dan foto di halaman publik bisa diubah lewat **Dashboard → Konten H
 - **Program, Kegiatan, Artikel, Galeri, Kepengurusan:** label kecil, judul, dan deskripsi halaman. Untuk Program, termasuk teks tautan di setiap kartu.
 - **Bergabung:** judul halaman dan tiga Tahapan Tinjauan.
 - **Kontak:** judul halaman dan kotak peta, termasuk link Google Maps.
-- **Logo & Ikon:** logo untuk latar terang (Navbar, login) dan latar gelap (Footer, sidebar dashboard), pilihan menampilkan nama di samping logo, ikon tab browser (favicon), judul tab browser, dan deskripsi untuk mesin pencari. Kalau dikosongkan, dipakai logo geometris bawaan dan `public/favicon.svg`.
+- **Logo & Ikon:** logo untuk latar terang (Navbar, login) dan latar gelap (Footer, sidebar dashboard), pilihan menampilkan nama di samping logo, ikon tab browser (favicon), judul tab browser, dan deskripsi untuk mesin pencari. Kalau dikosongkan, dipakai logo resmi bawaan (`public/logo.png`, `public/logo-light.png`) dan `public/favicon.png`.
 - **Navbar & Footer:** semua tulisan menu, tombol utama, judul dan tautan kolom Footer, tombol dashboard (bisa disembunyikan), teks hak cipta (penanda `{year}` = tahun berjalan), dan teks kanan bawah.
 
 Nama organisasi, nama singkat, lokasi, deskripsi singkat, dan kontak diatur di **Pengaturan Umum**, lalu dipakai di semua halaman, Navbar, dan Footer. Di teks halaman bisa dipakai penanda `{name}`, `{shortName}`, `{location}`, `{locationShort}`, `{description}`, dan `{year}`, yang otomatis diganti dengan nilai tersebut.
@@ -76,6 +76,16 @@ npx firebase-tools deploy --only firestore --project mmisf-4c4e5
 ```
 
 `npm test` akan gagal kalau `firestore.rules` belum disinkronkan.
+
+## Thumbnail saat link dibagikan
+
+Gambar pratinjau saat link dibagikan di WhatsApp, Facebook, Telegram, atau X adalah `public/og-image.jpg` (1200×630 px). Gambar ini dipasang lewat meta tag `og:image` di `index.html`.
+
+Gambar ini **tidak bisa** diatur dari panel admin. Aplikasi chat tidak menjalankan JavaScript, jadi gambarnya harus berupa file statis. Untuk menggantinya:
+
+1. Siapkan gambar JPG 1200×630 px dengan ukuran di bawah 300 KB. Letakkan teks penting di tengah, karena WhatsApp kadang memotong gambar jadi persegi.
+2. Timpa `public/og-image.jpg` dengan gambar itu (nama file tetap sama), lalu commit dan push.
+3. WhatsApp dan Facebook menyimpan pratinjau lama. Perbarui lewat https://developers.facebook.com/tools/debug/ (tempel link, lalu klik **Scrape Again**). Untuk menguji di WhatsApp, bagikan link dengan tambahan `?v=2` di belakangnya.
 
 ## Upload gambar ke Google Drive
 

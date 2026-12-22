@@ -42,7 +42,7 @@ export function Navbar() {
           className="inline-flex items-center gap-3 text-[#103629] font-heading font-bold text-lg tracking-[-0.02em] whitespace-nowrap shrink-0 editorial-btn"
           onClick={() => setOpen(false)}
         >
-          <SiteLogo size={29} withName />
+          <SiteLogo size={40} withName />
         </Link>
 
         {/* Zone 2: 5 concise single-line text nav links */}

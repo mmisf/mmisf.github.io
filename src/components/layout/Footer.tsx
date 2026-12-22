@@ -31,7 +31,7 @@ export function Footer() {
               to="/"
               className="inline-flex items-center gap-3 text-white font-heading font-bold text-xl tracking-[-0.02em]"
             >
-              <SiteLogo variant="light" size={34} withName />
+              <SiteLogo variant="light" size={44} withName />
             </Link>
             <div className="w-12 h-px bg-[#D5B778]/70" aria-hidden="true" />
             {f.footerTagline.trim() && (
