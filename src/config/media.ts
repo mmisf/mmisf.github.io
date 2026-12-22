@@ -13,7 +13,7 @@
  * Bila dikosongkan, upload memakai Firebase Storage (perlu paket Blaze).
  */
 const DRIVE_UPLOAD_URL =
-  'https://script.google.com/macros/s/AKfycbxLYVMSadI2NHbDtFyCODgqIUylTzOORow3g_pErptwg6YqI4dvaDuVc7255ofBiFApJA/exec';
+    'https://script.google.com/macros/s/AKfycbyQe2iM696PCGl5_EU3XBBjGYiD1YTpEDXeZY3H_wHsYrjCWeBqSeA2JxnMs9f_clwxmA/exec';
 
 export const MEDIA_CONFIG = {
   driveUploadUrl: ((import.meta.env.VITE_DRIVE_UPLOAD_URL as string | undefined) ?? '').trim() || DRIVE_UPLOAD_URL,
