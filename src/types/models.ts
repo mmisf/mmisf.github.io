@@ -286,6 +286,8 @@ export interface SiteSettings {
   email: string;
   whatsapp: string;
   instagram: string;
+  /** Link Google Maps lokasi sekretariat (opsional). */
+  mapsUrl?: string;
   officeHours: string;
   registrationOpenGlobally: boolean;
   showAnnouncementBanner: boolean;

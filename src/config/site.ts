@@ -12,6 +12,8 @@ export const SITE_CONFIG = {
     whatsappHref: '',
     instagramHandle: '[Akun Instagram resmi belum ditetapkan]',
     instagramHref: '',
+    /** Link Google Maps sekretariat (dipakai bila Pengaturan belum diisi). */
+    mapsUrl: 'https://maps.app.goo.gl/UHADzfMQw4zir1N76',
     email: '[Email resmi organisasi belum ditetapkan]',
     officeHours: '[Jadwal sekretariat perlu dikonfirmasi]',
   },

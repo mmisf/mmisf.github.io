@@ -9,7 +9,7 @@ import { SiteLogo } from '@/src/components/common/SiteLogo';
 import { SITE_CONFIG } from '@/src/config/site';
 import { usePageContent, useSiteIdentity } from '@/src/hooks/useSiteContent';
 import { useDataStore } from '@/src/hooks/useDataStore';
-import { instagramProfile } from '@/src/utils/format';
+import { addressMapLink, emailLink, instagramProfile, whatsappLink } from '@/src/utils/format';
 
 export function Footer() {
   const { settings } = useDataStore();
@@ -21,6 +21,40 @@ export function Footer() {
   const waText = settings?.whatsapp || contactPlaceholders.whatsappLabel;
   const igText = settings?.instagram || contactPlaceholders.instagramHandle;
   const ig = instagramProfile(settings?.instagram);
+  const contactItems = [
+    {
+      key: 'lokasi',
+      icon: <IconMapPinFilled size={16} className="text-[#D5B778] shrink-0 mt-0.5" />,
+      text: locationText,
+      href: addressMapLink(settings, contactPlaceholders.mapsUrl, locationText),
+      external: true,
+      aria: 'Buka lokasi di Google Maps',
+    },
+    {
+      key: 'email',
+      icon: <IconMailFilled size={16} className="text-[#D5B778] shrink-0 mt-0.5" />,
+      text: emailText,
+      href: emailLink(settings?.email),
+      external: false,
+      aria: `Kirim email ke ${emailText}`,
+    },
+    {
+      key: 'whatsapp',
+      icon: <IconBrandWhatsappFilled size={16} className="text-[#D5B778] shrink-0 mt-0.5" />,
+      text: waText,
+      href: whatsappLink(settings?.whatsapp),
+      external: true,
+      aria: `Chat WhatsApp ${waText}`,
+    },
+    {
+      key: 'instagram',
+      icon: <IconBrandInstagramFilled size={16} className="text-[#D5B778] shrink-0 mt-0.5" />,
+      text: ig?.label ?? igText,
+      href: ig?.href ?? null,
+      external: true,
+      aria: `Instagram ${ig?.label ?? ''}`,
+    },
+  ];
 
   return (
     <footer className="bg-[#103629] text-[#F5F1E8] border-t border-[#D5B778]/35">
@@ -97,34 +131,23 @@ export function Footer() {
               {f.footerContactTitle}
             </h3>
             <ul className="space-y-3.5 text-[13px] text-[#F5F1E8]/78 leading-relaxed">
-              <li className="flex items-start gap-2.5">
-                <IconMapPinFilled size={16} className="text-[#D5B778] shrink-0 mt-0.5" />
-                <span>{locationText}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <IconMailFilled size={16} className="text-[#D5B778] shrink-0 mt-0.5" />
-                <span>{emailText}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <IconBrandWhatsappFilled size={16} className="text-[#D5B778] shrink-0 mt-0.5" />
-                <span>{waText}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <IconBrandInstagramFilled size={16} className="text-[#D5B778] shrink-0 mt-0.5" />
-                {ig ? (
-                  <a
-                    href={ig.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="editorial-link text-[#F5F1E8] hover:text-white transition-colors"
-                    aria-label={`Instagram ${ig.label} (buka di tab baru)`}
-                  >
-                    {ig.label}
-                  </a>
-                ) : (
-                  <span>{igText}</span>
-                )}
-              </li>
+              {contactItems.map((c) => (
+                <li key={c.key} className="flex items-start gap-2.5">
+                  {c.icon}
+                  {c.href ? (
+                    <a
+                      href={c.href}
+                      {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      aria-label={c.external ? `${c.aria} (tab baru)` : c.aria}
+                      className="editorial-link text-[#F5F1E8] hover:text-white transition-colors break-all"
+                    >
+                      {c.text}
+                    </a>
+                  ) : (
+                    <span>{c.text}</span>
+                  )}
+                </li>
+              ))}
             </ul>
           </div>
         </div>

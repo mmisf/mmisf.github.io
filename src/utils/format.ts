@@ -124,3 +124,47 @@ export function instagramProfile(raw: string | null | undefined): { href: string
   }
   return { href: `https://www.instagram.com/${username}/`, label: `@${username}` };
 }
+
+/** Link WhatsApp (wa.me) dari nomor seperti "0812-3456-7890", "+62 812…", atau "62812…". */
+export function whatsappLink(raw: string | null | undefined): string | null {
+  const value = (raw ?? '').trim();
+  if (!value || /[A-Za-z[\]]/.test(value)) return null;
+  let digits = value.replace(/\D/g, '');
+  if (digits.startsWith('0')) digits = `62${digits.slice(1)}`;
+  else if (digits.startsWith('8')) digits = `62${digits}`;
+  if (digits.length < 10 || digits.length > 15) return null;
+  return `https://wa.me/${digits}`;
+}
+
+/** Link email (mailto:) bila alamatnya valid. */
+export function emailLink(raw: string | null | undefined): string | null {
+  const value = (raw ?? '').trim();
+  return value && isValidEmail(value) ? `mailto:${value}` : null;
+}
+
+/** Link pencarian Google Maps untuk alamat/lokasi. Teks placeholder ("[...]") tidak ditautkan. */
+export function mapsLink(raw: string | null | undefined): string | null {
+  const value = (raw ?? '').trim();
+  if (!value || value.startsWith('[')) return null;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(value)}`;
+}
+
+/** true bila URL adalah link Google Maps (termasuk link pendek maps.app.goo.gl). */
+export function isGoogleMapsUrl(raw: string | null | undefined): boolean {
+  const value = (raw ?? '').trim();
+  return /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.[a-z.]+|(www\.)?google\.[a-z.]+\/maps)(\/|\?|$)/i.test(value);
+}
+
+/**
+ * Link lokasi sekretariat: link Google Maps dari Pengaturan → link bawaan →
+ * pencarian Maps berdasarkan alamat → berdasarkan lokasi.
+ */
+export function addressMapLink(
+  settings: { mapsUrl?: string; address?: string } | null | undefined,
+  fallbackMapsUrl: string,
+  location: string
+): string | null {
+  if (isGoogleMapsUrl(settings?.mapsUrl)) return settings!.mapsUrl!.trim();
+  if (isGoogleMapsUrl(fallbackMapsUrl)) return fallbackMapsUrl.trim();
+  return mapsLink(settings?.address) ?? mapsLink(location);
+}

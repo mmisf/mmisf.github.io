@@ -11,7 +11,7 @@ import { PreviewDataNotice } from '@/src/components/common/StateViews';
 import { SITE_CONFIG } from '@/src/config/site';
 import { useDataStore } from '@/src/hooks/useDataStore';
 import { usePageContent, useSiteIdentity } from '@/src/hooks/useSiteContent';
-import { instagramProfile, isValidEmail } from '@/src/utils/format';
+import { addressMapLink, emailLink, instagramProfile, isValidEmail, whatsappLink } from '@/src/utils/format';
 
 export function ContactPage() {
   const pc = usePageContent('contact');
@@ -27,6 +27,11 @@ export function ContactPage() {
   const ig = instagramProfile(settings?.instagram);
   const emailText = settings?.email || contactPlaceholders.email;
   const officeHoursText = settings?.officeHours || contactPlaceholders.officeHours;
+  const mapHref = addressMapLink(settings, contactPlaceholders.mapsUrl, locationText);
+  const waHref = whatsappLink(settings?.whatsapp);
+  const mailHref = emailLink(settings?.email);
+  const linkCls = 'editorial-link text-[#174D38] font-medium break-all';
+  const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -108,6 +113,11 @@ export function ContactPage() {
                     <p className="font-semibold text-[#292D29]">Lokasi</p>
                     <p className="text-[#5A5F5A]">{locationText}</p>
                     <p className="text-xs text-[#5A5F5A] mt-0.5">{addressText}</p>
+                    {mapHref && (
+                      <a href={mapHref} {...ext} className={`${linkCls} text-xs mt-1`}>
+                        Buka di Google Maps
+                      </a>
+                    )}
                   </div>
                 </div>
 
@@ -115,7 +125,13 @@ export function ContactPage() {
                   <IconBrandWhatsappFilled size={19} className="text-[#174D38] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-[#292D29]">WhatsApp</p>
-                    <p className="text-[#5A5F5A]">{whatsappText}</p>
+                    {waHref ? (
+                      <a href={waHref} {...ext} className={linkCls}>
+                        {whatsappText}
+                      </a>
+                    ) : (
+                      <p className="text-[#5A5F5A]">{whatsappText}</p>
+                    )}
                   </div>
                 </div>
 
@@ -142,7 +158,13 @@ export function ContactPage() {
                   <IconMailFilled size={19} className="text-[#174D38] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-[#292D29]">Email</p>
-                    <p className="text-[#5A5F5A]">{emailText}</p>
+                    {mailHref ? (
+                      <a href={mailHref} className={linkCls}>
+                        {emailText}
+                      </a>
+                    ) : (
+                      <p className="text-[#5A5F5A]">{emailText}</p>
+                    )}
                   </div>
                 </div>
 

@@ -533,7 +533,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'organizationName', 'shortName', 'location', 'supportingDescription',
-          'address', 'email', 'whatsapp', 'instagram', 'officeHours',
+          'address', 'email', 'whatsapp', 'instagram', 'mapsUrl', 'officeHours',
           'registrationOpenGlobally', 'showAnnouncementBanner', 'updatedAt'
         ])
         && isValidString(data.organizationName, 3, 160)
@@ -544,6 +544,8 @@ service cloud.firestore {
         && isOptionalString(data, 'email', 254)
         && isOptionalString(data, 'whatsapp', 80)
         && isOptionalString(data, 'instagram', 80)
+        && (!('mapsUrl' in data) || (data.mapsUrl is string && data.mapsUrl.size() <= 300
+            && (data.mapsUrl.size() == 0 || data.mapsUrl.matches('^https://.*'))))
         && isOptionalString(data, 'officeHours', 160)
         && data.registrationOpenGlobally is bool
         && data.showAnnouncementBanner is bool

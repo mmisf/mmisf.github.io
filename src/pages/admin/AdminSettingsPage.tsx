@@ -7,7 +7,8 @@ import {
 } from '@tabler/icons-react';
 import { LoadingState, PreviewDataNotice } from '@/src/components/common/StateViews';
 import { useDataStore } from '@/src/hooks/useDataStore';
-import { formatDateTimeID, instagramProfile } from '@/src/utils/format';
+import { formatDateTimeID, instagramProfile, isGoogleMapsUrl, whatsappLink } from '@/src/utils/format';
+import { SITE_CONFIG } from '@/src/config/site';
 
 export function AdminSettingsPage() {
   const { settings, dataSource, loading, updateSettings } = useDataStore();
@@ -21,6 +22,7 @@ export function AdminSettingsPage() {
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [instagram, setInstagram] = useState('');
+  const [mapsUrl, setMapsUrl] = useState('');
   const [officeHours, setOfficeHours] = useState('');
   const [registrationOpenGlobally, setRegistrationOpenGlobally] = useState(true);
   const [showAnnouncementBanner, setShowAnnouncementBanner] = useState(true);
@@ -38,6 +40,7 @@ export function AdminSettingsPage() {
     setEmail(settings.email);
     setWhatsapp(settings.whatsapp);
     setInstagram(settings.instagram);
+    setMapsUrl(settings.mapsUrl ?? '');
     setOfficeHours(settings.officeHours);
     setRegistrationOpenGlobally(settings.registrationOpenGlobally);
     setShowAnnouncementBanner(settings.showAnnouncementBanner);
@@ -60,6 +63,11 @@ export function AdminSettingsPage() {
       return;
     }
 
+    if (mapsUrl.trim() && !isGoogleMapsUrl(mapsUrl)) {
+      setError('Link Google Maps harus diawali https://maps.app.goo.gl/ atau https://www.google.com/maps/.');
+      return;
+    }
+
     try {
       setSaving(true);
       await updateSettings({
@@ -71,6 +79,8 @@ export function AdminSettingsPage() {
         email: email.trim(),
         whatsapp: whatsapp.trim(),
         instagram: instagram.trim(),
+        // Ditulis hanya bila diisi/pernah diisi, agar tetap lolos aturan Firestore versi lama.
+        ...(mapsUrl.trim() || settings?.mapsUrl ? { mapsUrl: mapsUrl.trim() } : {}),
         officeHours: officeHours.trim(),
         registrationOpenGlobally,
         showAnnouncementBanner,
@@ -181,6 +191,24 @@ export function AdminSettingsPage() {
             />
           </div>
 
+          <div>
+            <label htmlFor="st-maps" className="block text-xs font-medium text-[#292D29] mb-1.5">
+              Link Google Maps
+            </label>
+            <input
+              id="st-maps"
+              type="url"
+              value={mapsUrl}
+              onChange={(e) => setMapsUrl(e.target.value)}
+              placeholder={SITE_CONFIG.contactPlaceholders.mapsUrl}
+              className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] border border-[#E0D8C8] rounded-lg focus:border-[#174D38]"
+            />
+            <p className="mt-1 text-[11px] text-[#565B56]">
+              Dibuka saat alamat/lokasi di footer dan halaman Kontak diklik. Di Google Maps: Bagikan → Salin link.
+              {!mapsUrl.trim() && ' Bila kosong, memakai link bawaan sekretariat.'}
+            </p>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="st-email" className="block text-xs font-medium text-[#292D29] mb-1.5">
@@ -212,8 +240,18 @@ export function AdminSettingsPage() {
                 id="st-wa"
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
+                placeholder="0812-3456-7890"
                 className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] border border-[#E0D8C8] rounded-lg focus:border-[#174D38]"
               />
+              <p className="mt-1 text-[11px] text-[#565B56]">
+                {whatsappLink(whatsapp) ? (
+                  <>
+                    Akan ditautkan ke <span className="font-medium text-[#174D38]">{whatsappLink(whatsapp)}</span>
+                  </>
+                ) : (
+                  'Isi nomor (contoh: 0812-3456-7890) agar bisa diklik untuk chat WhatsApp.'
+                )}
+              </p>
             </div>
             <div>
               <label htmlFor="st-ig" className="block text-xs font-medium text-[#292D29] mb-1.5">

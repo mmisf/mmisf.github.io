@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   IconBrandFacebookFilled,
-  IconBrandTelegram,
+  IconBrandInstagram,
   IconBrandWhatsappFilled,
   IconBrandX,
   IconCheck,
@@ -17,7 +17,8 @@ export function buildShareLinks(url: string, title: string) {
     whatsapp: `https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`,
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
     x: `https://twitter.com/intent/tweet?text=${t}&url=${u}`,
-    telegram: `https://t.me/share/url?url=${u}&text=${t}`,
+    // Instagram tidak punya link "bagikan" untuk web: tautan disalin lalu Instagram dibuka.
+    instagram: 'https://www.instagram.com/direct/inbox/',
   };
 }
 
@@ -35,6 +36,7 @@ const btn =
 
 export function ShareButtons({ url, title, text, label = 'Bagikan', className = '' }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
+  const [igHint, setIgHint] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const links = buildShareLinks(url, title);
@@ -44,24 +46,45 @@ export function ShareButtons({ url, title, text, label = 'Bagikan', className = 
     return () => window.clearTimeout(timer.current);
   }, []);
 
-  async function copyLink() {
+  async function copyText(value: string) {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(value);
+      return;
     } catch {
-      // Cadangan untuk browser lama / tanpa izin clipboard.
-      const ta = document.createElement('textarea');
-      ta.value = url;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-      } finally {
-        document.body.removeChild(ta);
-      }
+      // Cadangan untuk browser lama / tanpa izin clipboard (di bawah).
     }
+    const ta = document.createElement('textarea');
+    ta.value = value;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+    } finally {
+      document.body.removeChild(ta);
+    }
+  }
+
+  /**
+   * Instagram: di HP pakai menu bagikan bawaan (Instagram ada di daftarnya, bisa ke Story/DM).
+   * Di komputer: salin tautan lalu buka Instagram Direct agar tinggal ditempel.
+   */
+  async function shareInstagram() {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && window.matchMedia?.('(pointer: coarse)').matches) {
+      await nativeShare();
+      return;
+    }
+    await copyText(url);
+    window.open(links.instagram, '_blank', 'noopener,noreferrer');
+    setIgHint(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setIgHint(false), 4000);
+  }
+
+  async function copyLink() {
+    await copyText(url);
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 2200);
@@ -99,9 +122,15 @@ export function ShareButtons({ url, title, text, label = 'Bagikan', className = 
       <a href={links.x} {...external} className={btn} aria-label="Bagikan ke X (Twitter)" title="X (Twitter)">
         <IconBrandX size={17} />
       </a>
-      <a href={links.telegram} {...external} className={btn} aria-label="Bagikan ke Telegram" title="Telegram">
-        <IconBrandTelegram size={18} />
-      </a>
+      <button
+        type="button"
+        onClick={shareInstagram}
+        className={btn}
+        aria-label="Bagikan ke Instagram"
+        title="Instagram (tautan disalin, tempel di Story/DM)"
+      >
+        <IconBrandInstagram size={18} />
+      </button>
       <button
         type="button"
         onClick={copyLink}
@@ -118,6 +147,11 @@ export function ShareButtons({ url, title, text, label = 'Bagikan', className = 
       <span className="sr-only" aria-live="polite">
         {copied ? 'Tautan artikel tersalin.' : ''}
       </span>
+      {igHint && (
+        <span role="status" className="basis-full text-xs text-[#174D38] bg-[#EEF6F1] border border-[#BFDCCB] rounded-lg px-3 py-2">
+          Tautan artikel sudah disalin. Tempel di pesan Instagram atau di stiker Tautan pada Story.
+        </span>
+      )}
     </div>
   );
 }
