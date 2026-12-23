@@ -1,11 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { PublicLink } from '@/src/components/common/PublicLink';
-import { IconDeviceFloppy, IconExternalLink, IconLockFilled, IconRestore } from '@tabler/icons-react';
+import {
+  IconArrowDown,
+  IconArrowUp,
+  IconDeviceFloppy,
+  IconExternalLink,
+  IconLockFilled,
+  IconPhotoSearch,
+  IconPlus,
+  IconRestore,
+  IconTrash,
+} from '@tabler/icons-react';
 import { ImageUploadField } from '@/src/components/admin/ImageUploadField';
+import { GalleryPhotoPicker, collectGalleryPhotos } from '@/src/components/admin/GalleryPhotoPicker';
 import { ConfirmDialog } from '@/src/components/common/ConfirmDialog';
 import { LoadingState, PreviewDataNotice } from '@/src/components/common/StateViews';
 import {
   DEFAULT_HOMEPAGE_CONTENT,
+  HERO_SLIDES_MAX,
   HOMEPAGE_LIMITS,
   mergeHomepageContent,
   validateHomepageContent,
@@ -19,7 +31,7 @@ type Draft = Omit<HomepageContent, 'updatedAt'>;
 
 function toDraft(c: HomepageContent): Draft {
   const { updatedAt: _u, ...rest } = c;
-  return { ...rest, values: rest.values.map((v) => ({ ...v })) };
+  return { ...rest, heroSlides: [...(rest.heroSlides ?? [])], values: rest.values.map((v) => ({ ...v })) };
 }
 
 const inputCls =
@@ -71,7 +83,10 @@ function Section({ title, description, children }: { title: string; description:
 }
 
 export function AdminHomepagePage({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void } = {}) {
-  const { homepageContent, saveHomepageContent, currentUser, dataSource, loading, notify } = useDataStore();
+  const { homepageContent, saveHomepageContent, currentUser, dataSource, loading, notify, albums, galleryItems } =
+    useDataStore();
+  const galleryPhotos = useMemo(() => collectGalleryPhotos(albums, galleryItems), [albums, galleryItems]);
+  const [picker, setPicker] = useState<null | 'main' | 'slides'>(null);
   const isFirebaseMode = dataSource === 'firebase';
   const canEdit = !isFirebaseMode || currentUser?.role === 'super_admin';
 
@@ -92,13 +107,30 @@ export function AdminHomepagePage({ onDirtyChange }: { onDirtyChange?: (dirty: b
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
+  const setSlide = (idx: number, url: string) =>
+    setDraft((d) => ({ ...d, heroSlides: d.heroSlides.map((u, i) => (i === idx ? url : u)) }));
+  const removeSlide = (idx: number) =>
+    setDraft((d) => ({ ...d, heroSlides: d.heroSlides.filter((_, i) => i !== idx) }));
+  const moveSlide = (idx: number, dir: -1 | 1) =>
+    setDraft((d) => {
+      const next = [...d.heroSlides];
+      const j = idx + dir;
+      if (j < 0 || j >= next.length) return d;
+      [next[idx], next[j]] = [next[j], next[idx]];
+      return { ...d, heroSlides: next };
+    });
   const setValue = (idx: number, key: 'title' | 'description', value: string) =>
     setDraft((d) => ({ ...d, values: d.values.map((v, i) => (i === idx ? { ...v, [key]: value } : v)) }));
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    const cleaned: Draft = { ...draft, heroImage: normalizeImageUrl(draft.heroImage) };
+    const cleaned: Draft = {
+      ...draft,
+      heroImage: normalizeImageUrl(draft.heroImage),
+      // Baris foto yang dibiarkan kosong diabaikan.
+      heroSlides: draft.heroSlides.map((u) => normalizeImageUrl(u.trim())).filter(Boolean),
+    };
     const message = validateHomepageContent(cleaned);
     if (message) {
       setError(message);
@@ -150,18 +182,95 @@ export function AdminHomepagePage({ onDirtyChange }: { onDirtyChange?: (dirty: b
         </PublicLink>
       </div>
 
-      <Section title="Bagian Utama (Hero)" description="Bagian paling atas Beranda: foto besar dan deskripsi singkat.">
+      <Section title="Bagian Utama (Hero)" description="Bagian paling atas Beranda: foto besar (bisa slideshow) dan deskripsi singkat.">
         <ImageUploadField
-          label="Foto utama"
+          label="Foto 1 (foto utama)"
           value={draft.heroImage}
           onChange={(v) => set('heroImage', v)}
           folder={STORAGE_PATHS.homepage}
           isFirebaseMode={isFirebaseMode}
           onUploaded={() => notify('Foto berhasil diunggah. Klik Simpan untuk menerapkannya.', 'info')}
         />
+        <button
+          type="button"
+          onClick={() => setPicker('main')}
+          className="inline-flex items-center gap-1.5 -mt-1 text-xs font-semibold text-[#174D38] editorial-link cursor-pointer"
+        >
+          <IconPhotoSearch size={15} />
+          Pilih Foto 1 dari Galeri
+        </button>
+        <div className="space-y-3">
+          <div>
+            <p className="text-xs font-medium text-[#292D29]">Foto slideshow tambahan</p>
+            <p className="text-[11px] text-[#565B56] mt-0.5">
+              Bila ada lebih dari satu foto, Beranda menampilkannya bergantian setiap 5 detik. Maksimal{' '}
+              {HERO_SLIDES_MAX + 1} foto termasuk foto utama.
+            </p>
+          </div>
+          {draft.heroSlides.map((url, idx) => (
+            <div key={idx} className="border border-[#E0D8C8] rounded-lg p-3 bg-[#FDFCF9] space-y-2">
+              <ImageUploadField
+                label={`Foto ${idx + 2}`}
+                value={url}
+                onChange={(v) => setSlide(idx, v)}
+                folder={STORAGE_PATHS.homepage}
+                isFirebaseMode={isFirebaseMode}
+                onUploaded={() => notify('Foto berhasil diunggah. Klik Simpan untuk menerapkannya.', 'info')}
+              />
+              <div className="flex items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => moveSlide(idx, -1)}
+                  disabled={idx === 0}
+                  aria-label={`Naikkan foto ${idx + 2}`}
+                  className="p-1.5 text-[#174D38] bg-[#F5F1E8] hover:bg-[#EDE6D6] rounded-md disabled:opacity-40 cursor-pointer"
+                >
+                  <IconArrowUp size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveSlide(idx, 1)}
+                  disabled={idx === draft.heroSlides.length - 1}
+                  aria-label={`Turunkan foto ${idx + 2}`}
+                  className="p-1.5 text-[#174D38] bg-[#F5F1E8] hover:bg-[#EDE6D6] rounded-md disabled:opacity-40 cursor-pointer"
+                >
+                  <IconArrowDown size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeSlide(idx)}
+                  className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-[#9E2A2B] bg-[#FBEDED] hover:bg-[#F6DCDC] rounded-md cursor-pointer"
+                >
+                  <IconTrash size={14} />
+                  Hapus
+                </button>
+              </div>
+            </div>
+          ))}
+          {draft.heroSlides.length < HERO_SLIDES_MAX && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setPicker('slides')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#174D38] hover:bg-[#103629] rounded-lg cursor-pointer"
+              >
+                <IconPhotoSearch size={15} />
+                Pilih dari Galeri
+              </button>
+              <button
+                type="button"
+                onClick={() => set('heroSlides', [...draft.heroSlides, ''])}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#174D38] bg-[#EEF6F1] border border-[#BFDCCB] hover:bg-[#E2F0E8] rounded-lg cursor-pointer"
+              >
+                <IconPlus size={15} />
+                Unggah / isi URL
+              </button>
+            </div>
+          )}
+        </div>
         <Field
           label="Teks alternatif foto"
-          hint="Dibacakan pembaca layar dan tampil bila foto gagal dimuat."
+          hint="Dibacakan pembaca layar dan tampil bila foto gagal dimuat. Dipakai untuk semua foto slideshow."
           value={draft.heroImageAlt}
           onChange={(v) => set('heroImageAlt', v)}
           max={L.heroImageAlt[1]}
@@ -272,6 +381,24 @@ export function AdminHomepagePage({ onDirtyChange }: { onDirtyChange?: (dirty: b
           </button>
         </div>
       </div>
+
+      <GalleryPhotoPicker
+        open={picker !== null}
+        title={picker === 'main' ? 'Pilih Foto 1 (foto utama)' : 'Pilih foto slideshow'}
+        photos={galleryPhotos}
+        max={picker === 'main' ? 1 : Math.max(1, HERO_SLIDES_MAX - draft.heroSlides.filter((u) => u.trim()).length)}
+        used={picker === 'slides' ? [draft.heroImage, ...draft.heroSlides] : []}
+        onClose={() => setPicker(null)}
+        onPick={(urls) => {
+          if (picker === 'main') {
+            set('heroImage', urls[0]);
+          } else {
+            const kept = draft.heroSlides.filter((u) => u.trim());
+            set('heroSlides', [...kept, ...urls].slice(0, HERO_SLIDES_MAX));
+          }
+          notify('Foto dipilih. Klik Simpan untuk menerapkannya.', 'info');
+        }}
+      />
 
       <ConfirmDialog
         open={confirmReset}

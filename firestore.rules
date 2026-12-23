@@ -316,6 +316,18 @@ service cloud.firestore {
         && isValidString(v.description, 5, 400);
     }
 
+    // Foto tambahan slideshow Beranda: maks 9 (HERO_SLIDES_MAX di src/config/homepage.ts).
+    function isValidHeroSlide(list, i) {
+      return list.size() <= i || (isSafeUrl(list[i], 1000) && list[i].size() > 0);
+    }
+
+    function isValidHeroSlides(list) {
+      return list is list && list.size() <= 9
+        && isValidHeroSlide(list, 0) && isValidHeroSlide(list, 1) && isValidHeroSlide(list, 2)
+        && isValidHeroSlide(list, 3) && isValidHeroSlide(list, 4) && isValidHeroSlide(list, 5)
+        && isValidHeroSlide(list, 6) && isValidHeroSlide(list, 7) && isValidHeroSlide(list, 8);
+    }
+
     function isValidHomepagePayload(data) {
       return data.keys().hasAll([
           'heroDescription', 'heroImage', 'heroImageAlt', 'heroCaption',
@@ -323,12 +335,13 @@ service cloud.firestore {
           'valuesTitle', 'valuesNote', 'values', 'ctaTitle', 'ctaText', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'heroDescription', 'heroImage', 'heroImageAlt', 'heroCaption',
+          'heroDescription', 'heroImage', 'heroSlides', 'heroImageAlt', 'heroCaption',
           'introTitle', 'introParagraph1', 'introParagraph2',
           'valuesTitle', 'valuesNote', 'values', 'ctaTitle', 'ctaText', 'updatedAt'
         ])
         && isValidString(data.heroDescription, 10, 600)
         && isSafeUrl(data.heroImage, 1000)
+        && (!('heroSlides' in data) || isValidHeroSlides(data.heroSlides))
         && isValidString(data.heroImageAlt, 3, 200)
         && isValidString(data.heroCaption, 0, 200)
         && isValidString(data.introTitle, 3, 160)

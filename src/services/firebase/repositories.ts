@@ -415,11 +415,15 @@ export function createFirebaseRepositoryBundle(): IRepositoryBundle {
         return content;
       },
       saveHomepage: async (content) => {
-        const payload: HomepageContent = {
-          ...content,
+        const slides = (content.heroSlides ?? []).map((u) => u.trim()).filter(Boolean);
+        const { heroSlides: _s, ...rest } = content;
+        // heroSlides hanya ditulis bila ada isinya, agar tetap lolos aturan Firestore versi lama.
+        const payload = {
+          ...rest,
+          ...(slides.length ? { heroSlides: slides } : {}),
           values: content.values.map((v) => ({ title: v.title, description: v.description })),
           updatedAt: new Date().toISOString(),
-        };
+        } as HomepageContent;
         // merge=false: dokumen diganti utuh agar sesuai skema ketat di firestore.rules.
         await setDocumentById<HomepageContent & { id: string }>(
           FIRESTORE_COLLECTIONS.siteContent,

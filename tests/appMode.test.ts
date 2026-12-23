@@ -24,7 +24,7 @@ describe('pemisahan situs publik & panel admin', () => {
     expect((await loadWith('lainnya')).APP_MODE).toBe('all');
   });
   it('workflow: situs publik dibangun tanpa admin hanya bila panel admin sudah disiapkan', () => {
-    const wf = readFileSync('.github/workflows/deploy.yml', 'utf8');
+    const wf = readFileSync('.github/workflows/main.yml', 'utf8');
     expect(wf).toContain("VITE_APP_MODE: ${{ secrets.ADMIN_DEPLOY_KEY != '' && 'public' || 'all' }}");
     expect(wf).toContain('VITE_APP_MODE: admin');
     expect(wf).toContain('ADMIN_DOMAIN: admin.mmisf.my.id');

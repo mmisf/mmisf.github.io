@@ -174,6 +174,12 @@ describe('siteContent/homepage (isi Beranda)', () => {
     await assertFails(setDoc(doc(as('SuperA'), 'siteContent/homepage'), { ...homepage(), script: '<x>' }));
     await assertFails(setDoc(doc(as('SuperA'), 'siteContent/homepage'), { ...homepage(), values: homepage().values.slice(0, 3) }));
     await assertFails(setDoc(doc(as('SuperA'), 'siteContent/homepage'), { ...homepage(), heroImage: 'javascript:alert(1)' }));
+    // Slideshow: opsional, maks 9 URL aman.
+    await assertSucceeds(setDoc(doc(as('SuperA'), 'siteContent/homepage'), { ...homepage(), heroSlides: ['/b.jpg', 'https://x.com/c.jpg'] }));
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/homepage'), { ...homepage(), heroSlides: ['javascript:alert(1)'] }));
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/homepage'), { ...homepage(), heroSlides: [''] }));
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/homepage'), { ...homepage(), heroSlides: Array(10).fill('/a.jpg') }));
+    await assertFails(setDoc(doc(as('SuperA'), 'siteContent/homepage'), { ...homepage(), heroSlides: '/a.jpg' }));
   });
   it('dokumen lain di siteContent tidak boleh dibuat', async () => {
     await assertFails(setDoc(doc(as('SuperA'), 'siteContent/lain'), homepage()));

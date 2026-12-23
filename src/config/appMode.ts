@@ -3,7 +3,7 @@
  *   - public : mmisf.my.id        → hanya halaman publik (tanpa panel admin).
  *   - admin  : admin.mmisf.my.id  → hanya login & dashboard pengurus.
  *   - all    : keduanya (bawaan untuk `npm run dev` dan pengujian).
- * Diatur lewat VITE_APP_MODE saat build (lihat .github/workflows/deploy.yml).
+ * Diatur lewat VITE_APP_MODE saat build (lihat .github/workflows/main.yml).
  */
 export type AppMode = 'public' | 'admin' | 'all';
 

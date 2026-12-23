@@ -261,6 +261,8 @@ export interface HomepageValue {
 export interface HomepageContent {
   heroDescription: string;
   heroImage: string;
+  /** Foto tambahan untuk slideshow hero (setelah heroImage). Boleh kosong. */
+  heroSlides: string[];
   heroImageAlt: string;
   heroCaption: string;
   introTitle: string;

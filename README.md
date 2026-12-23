@@ -32,7 +32,7 @@ Hasilnya ada di folder `dist/`.
 
 ## Deploy ke GitHub Pages (otomatis)
 
-Website tayang di https://mmisf.my.id (domain kustom untuk GitHub Pages `mmisf.github.io`). Setiap push ke branch `main` menjalankan workflow `.github/workflows/deploy.yml`, yang mem-build proyek lalu menayangkan hasilnya ke GitHub Pages.
+Website tayang di https://mmisf.my.id (domain kustom untuk GitHub Pages `mmisf.github.io`). Setiap push ke branch `main` menjalankan workflow `.github/workflows/main.yml`, yang mem-build proyek lalu menayangkan hasilnya ke GitHub Pages.
 
 Pengaturan yang dibutuhkan (cukup sekali):
 
@@ -60,7 +60,7 @@ Satu kode menghasilkan dua situs:
 | Publik | https://mmisf.my.id | Halaman publik saja, tanpa kode panel admin |
 | Panel admin | https://admin.mmisf.my.id | Login & dashboard pengurus (tidak diindeks mesin pencari) |
 
-Mode build diatur oleh `VITE_APP_MODE` (`public` / `admin`; tanpa nilai = keduanya, dipakai `npm run dev`). Workflow `.github/workflows/deploy.yml` membangun keduanya: situs publik ke GitHub Pages repo ini, dan panel admin ke branch `gh-pages` di repo **mmisf/panel**.
+Mode build diatur oleh `VITE_APP_MODE` (`public` / `admin`; tanpa nilai = keduanya, dipakai `npm run dev`). Workflow `.github/workflows/main.yml` membangun keduanya: situs publik ke GitHub Pages repo ini, dan panel admin ke branch `gh-pages` di repo **mmisf/panel**.
 
 Selama secret `ADMIN_DEPLOY_KEY` belum diisi, situs publik **tetap** memuat panel admin di `/admin`, supaya akses tidak hilang selama setup.
 

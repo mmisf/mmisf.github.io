@@ -3,6 +3,8 @@ import {
   IconBookFilled,
   IconBulbFilled,
   IconCalendarEventFilled,
+  IconArrowUpRight,
+  IconChevronDown,
   IconCircleArrowRightFilled,
   IconHeartFilled,
   IconMapPinFilled,
@@ -15,7 +17,9 @@ import {
 } from '@tabler/icons-react';
 import { ArticleCard } from '@/src/components/cards/ArticleCard';
 import { EventCard } from '@/src/components/cards/EventCard';
+import { HeroSlideshow } from '@/src/components/common/HeroSlideshow';
 import { ImageWithFallback } from '@/src/components/common/ImageWithFallback';
+import { getHeroSlides } from '@/src/config/homepage';
 import { LoadingState, PreviewDataNotice } from '@/src/components/common/StateViews';
 import { useSiteIdentity } from '@/src/hooks/useSiteContent';
 import { useDataStore } from '@/src/hooks/useDataStore';
@@ -66,87 +70,155 @@ export function HomePage() {
   const selectedPhotos = galleryItems.filter((g) => g.mediaType === 'photo').slice(0, 5);
   const highlightedPrograms = programs.slice(0, 6);
   const activeAnnouncement = announcements.find((a) => a.status === 'published');
+  const heroSlides = getHeroSlides(content);
+  const stats = [
+    {
+      label: 'Bidang Program',
+      hint: 'Ruang gerak & pengabdian',
+      value: programs.length,
+      to: '/program',
+      icon: <IconBookFilled size={24} />,
+    },
+    {
+      label: 'Agenda Mendatang',
+      hint: 'Kegiatan yang segera digelar',
+      value: upcomingEvents.length,
+      to: '/kegiatan',
+      icon: <IconCalendarEventFilled size={24} />,
+    },
+    {
+      label: 'Album Galeri',
+      hint: 'Dokumentasi kegiatan',
+      value: albums.length,
+      to: '/galeri',
+      icon: <IconPhotoFilled size={24} />,
+    },
+  ];
 
   return (
     <div>
-      {/* 1. Institutional Hero Section */}
-      <section className="relative bg-[#F5F1E8] geometric-lattice border-b border-[#E0D8C8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 lg:pt-20 pb-10 sm:pb-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-center">
-              <p className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-semibold tracking-[0.03em] text-[#987838] mb-4">
-                <IconMapPinFilled size={15} className="text-[#987838] shrink-0" />
-                <span>{identity.location}</span>
-              </p>
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.65rem] font-extrabold text-[#103629] leading-[1.08] tracking-[-0.03em]">
-                {identity.name}
-              </h1>
-              <div className="w-16 h-[2px] bg-[#D5B778] mt-6 mb-5" aria-hidden="true" />
-              <p className="text-base sm:text-[17px] text-[#565B56] leading-[1.7] max-w-xl">
-                {content.heroDescription}
-              </p>
+      {/* 1. Hero Beranda: foto pilihan selebar layar (slideshow) dengan teks di tengah */}
+      <section
+        className="relative isolate overflow-hidden bg-[#103629] h-[78svh] min-h-[520px] sm:h-[min(80vh,56vw)] sm:min-h-[560px] max-h-[780px]"
+        aria-label="Sorotan"
+      >
+        <div className="absolute inset-0">
+          <HeroSlideshow
+            images={heroSlides}
+            alt={content.heroImageAlt}
+            pending={!siteContentReady}
+            variant="fullbleed"
+          />
+        </div>
 
-              <div className="mt-9 flex flex-wrap items-center gap-3.5">
-                <Link
-                  to="/bergabung"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-semibold text-white bg-[#174D38] hover:bg-[#103629] rounded-lg editorial-btn whitespace-nowrap min-h-[44px]"
-                >
-                  <span>Bergabung Bersama</span>
-                  <IconCircleArrowRightFilled size={18} className="text-[#D5B778]" />
-                </Link>
-                <Link
-                  to="/program"
-                  className="inline-flex items-center justify-center px-6 py-3.5 text-sm font-semibold text-[#174D38] bg-white border border-[#CEC4AF] hover:border-[#174D38] rounded-lg editorial-btn whitespace-nowrap min-h-[44px]"
-                >
-                  Jelajahi Program
-                </Link>
-              </div>
-            </div>
+        {/* Lapisan gelap lembut + vinyet agar teks putih selalu terbaca */}
+        <div className="absolute inset-0 z-[1] pointer-events-none bg-[#0B2A1F]/45" aria-hidden="true" />
+        <div
+          className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(8,30,22,0.55)_100%)]"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-40 z-[1] pointer-events-none bg-gradient-to-t from-[#0B2A1F]/70 to-transparent"
+          aria-hidden="true"
+        />
 
-            <div className="lg:col-span-6">
-              <div className="relative rounded-xl overflow-hidden border border-[#CEC4AF] aspect-[16/11] lg:aspect-auto lg:h-full lg:min-h-[460px] bg-[#EBE5D8] shadow-[0_20px_48px_-28px_rgba(16,54,41,0.35)]">
-                <div className="absolute inset-x-0 top-0 h-[3px] bg-[#D5B778] z-10" aria-hidden="true" />
-                <ImageWithFallback
-                  src={content.heroImage}
-                  alt={content.heroImageAlt}
-                  pending={!siteContentReady}
-                  loading="eager"
-                  className="w-full h-full"
-                />
-                {content.heroCaption.trim() && (
-                  <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#103629]/85 via-[#103629]/35 to-transparent flex items-end justify-between gap-4 p-5 sm:p-6">
-                    <p className="text-xs sm:text-[13px] font-medium text-[#F5F1E8]">
-                      {content.heroCaption}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
+        <div className="relative z-10 h-full pointer-events-none flex flex-col items-center justify-center text-center px-5 sm:px-10 pb-6 md:pb-16">
+          <p className="hero-rise inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.28em] text-[#E3C88E] mb-5">
+            <IconMapPinFilled size={14} className="shrink-0" />
+            {identity.locationShort}
+          </p>
+          <h1
+            className="hero-rise max-w-5xl text-[2.1rem] sm:text-6xl lg:text-[4.6rem] font-extrabold uppercase text-white leading-[1.04] tracking-[0.01em] [text-shadow:0_3px_30px_rgba(0,0,0,0.35)]"
+            style={{ animationDelay: '80ms' }}
+          >
+            {identity.name}
+          </h1>
+          <div className="hero-rise w-20 h-[3px] rounded-full bg-[#D5B778] mt-7 mb-6" style={{ animationDelay: '160ms' }} aria-hidden="true" />
+          <p
+            className="hero-rise max-w-2xl text-[15px] sm:text-lg text-white/90 leading-[1.7] [text-shadow:0_1px_14px_rgba(0,0,0,0.35)]"
+            style={{ animationDelay: '220ms' }}
+          >
+            {content.heroDescription}
+          </p>
+          <div
+            className="hero-rise mt-9 flex flex-wrap items-center justify-center gap-3 pointer-events-auto"
+            style={{ animationDelay: '300ms' }}
+          >
+            <Link
+              to="/bergabung"
+              className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-[#103629] bg-[#D5B778] hover:bg-[#E3C88E] rounded-full editorial-btn whitespace-nowrap min-h-[48px]"
+            >
+              Bergabung Bersama
+              <IconArrowUpRight size={17} />
+            </Link>
+            <Link
+              to="/program"
+              className="inline-flex items-center justify-center px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-white border border-white/60 hover:bg-white hover:text-[#103629] rounded-full editorial-btn whitespace-nowrap min-h-[48px]"
+            >
+              Jelajahi Program
+            </Link>
           </div>
+        </div>
 
-          {/* Institutional Utility Ribbon */}
-          <div className="mt-12 pt-6 border-t border-[#CEC4AF]/80 grid grid-cols-1 md:grid-cols-12 gap-5 items-center text-sm">
-            <div className="md:col-span-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-[13px] text-[#565B56]">
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#103629] tabular-nums">
-                <IconBookFilled size={15} className="text-[#174D38]" />
-                {programs.length} Bidang Program
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#103629] tabular-nums">
-                <IconCalendarEventFilled size={15} className="text-[#174D38]" />
-                {upcomingEvents.length} Agenda Mendatang
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#103629] tabular-nums">
-                <IconPhotoFilled size={15} className="text-[#174D38]" />
-                {albums.length} Album Galeri
-              </span>
+        {content.heroCaption.trim() && (
+          <p className="hidden md:block absolute z-10 bottom-20 left-8 max-w-sm text-xs text-white/80 pointer-events-none">
+            <span className="inline-block w-6 h-px bg-[#D5B778] align-middle mr-2" aria-hidden="true" />
+            {content.heroCaption}
+          </p>
+        )}
+
+        <a
+          href="#beranda-lanjut"
+          onClick={(e) => {
+            const el = document.getElementById('beranda-lanjut');
+            if (el) {
+              e.preventDefault();
+              el.scrollIntoView({ behavior: 'smooth' });
+            }
+          }}
+          aria-label="Gulir ke konten berikutnya"
+          className="absolute z-10 bottom-4 md:bottom-16 left-1/2 -translate-x-1/2 text-white/90 hover:text-white p-2"
+        >
+          <IconChevronDown size={34} stroke={1.6} className="hero-float" />
+        </a>
+      </section>
+
+      {/* Ringkasan angka: kartu yang sedikit menumpuk di bawah hero */}
+      <section id="beranda-lanjut" className="relative z-20 bg-[#F5F1E8] border-b border-[#E0D8C8] scroll-mt-20">
+        <div className="flow-root max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-0 pb-10 sm:pb-14">
+          <div className="md:-mt-12 bg-white rounded-2xl border border-[#E0D8C8] shadow-[0_24px_50px_-30px_rgba(16,54,41,0.45)] overflow-hidden">
+            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#ECE5D6]">
+              {stats.map((st) => (
+                <Link
+                  key={st.label}
+                  to={st.to}
+                  className="group flex items-center gap-4 px-5 sm:px-6 lg:px-8 py-5 sm:py-7 hover:bg-[#FAF8F3] transition-colors"
+                >
+                  <span className="shrink-0 w-12 h-12 lg:w-14 lg:h-14 rounded-xl bg-[#EEF6F1] text-[#174D38] flex items-center justify-center group-hover:bg-[#174D38] group-hover:text-[#D5B778] transition-colors">
+                    {st.icon}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-3xl lg:text-[2.1rem] font-extrabold text-[#103629] leading-none tabular-nums tracking-tight">
+                      {st.value}
+                    </span>
+                    <span className="block mt-1.5 text-sm font-semibold text-[#292D29]">{st.label}</span>
+                    <span className="block text-xs text-[#8A8F8A] mt-0.5">{st.hint}</span>
+                  </span>
+                  <IconArrowUpRight
+                    size={18}
+                    className="shrink-0 text-[#B9AF98] group-hover:text-[#174D38] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all"
+                  />
+                </Link>
+              ))}
             </div>
 
             {activeAnnouncement && (
-              <div className="md:col-span-7 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-4 text-xs sm:text-[13px] md:border-l md:border-[#CEC4AF]/70 md:pl-6">
-                <p className="text-[#292D29] truncate">
-                  <span className="font-semibold text-[#987838] mr-2">Info Terbaru</span>
-                  {activeAnnouncement.title}
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-5 sm:px-6 lg:px-8 py-3.5 bg-[#FAF8F3] border-t border-[#ECE5D6] text-[13px]">
+                <span className="self-start sm:self-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#D5B778]/25 text-[11px] font-bold uppercase tracking-[0.12em] text-[#7A5E25] shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#987838] animate-pulse" aria-hidden="true" />
+                  Info Terbaru
+                </span>
+                <p className="flex-1 min-w-0 text-[#292D29] truncate">{activeAnnouncement.title}</p>
                 <Link
                   to="/bergabung"
                   className="inline-flex items-center gap-1 font-semibold text-[#174D38] editorial-link whitespace-nowrap shrink-0"

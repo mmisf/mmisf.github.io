@@ -3,6 +3,22 @@ import type { HomepageContent } from '@/src/types/models';
 
 export const HOMEPAGE_DOC_ID = 'homepage';
 
+/** Jumlah maksimal foto tambahan slideshow (di luar foto utama). Harus sama dengan firestore.rules. */
+export const HERO_SLIDES_MAX = 9;
+/** Panjang maksimal URL foto. Harus sama dengan firestore.rules. */
+export const HERO_IMAGE_URL_MAX = 1000;
+const SAFE_URL = /^(https?:\/\/|\/)/;
+
+/** Daftar foto slideshow: foto utama lalu foto tambahan, tanpa yang kosong/duplikat. */
+export function getHeroSlides(c: Pick<HomepageContent, 'heroImage' | 'heroSlides'>): string[] {
+  const out: string[] = [];
+  for (const url of [c.heroImage, ...(c.heroSlides ?? [])]) {
+    const u = (url ?? '').trim();
+    if (u && !out.includes(u)) out.push(u);
+  }
+  return out;
+}
+
 /** Batas panjang teks; harus sama dengan isValidHomepagePayload() di firestore.rules. */
 export const HOMEPAGE_LIMITS = {
   heroDescription: [10, 600],
@@ -22,6 +38,7 @@ export const HOMEPAGE_LIMITS = {
 export const DEFAULT_HOMEPAGE_CONTENT: HomepageContent = {
   heroDescription: SITE_CONFIG.heroDescription,
   heroImage: SITE_CONFIG.assets.heroCommunity,
+  heroSlides: [],
   heroImageAlt: 'Suasana kebersamaan pemuda Islam di halaman masjid',
   heroCaption: `Ilustrasi kebersamaan pemuda — ${SITE_CONFIG.locationShort}`,
   introTitle: 'Ruang tumbuh generasi muda di tengah masyarakat',
@@ -76,6 +93,11 @@ export function mergeHomepageContent(stored: Partial<HomepageContent> | null | u
   return {
     heroDescription: str(stored.heroDescription, d.heroDescription),
     heroImage: str(stored.heroImage, d.heroImage),
+    heroSlides: Array.isArray(stored.heroSlides)
+      ? stored.heroSlides
+          .filter((u): u is string => typeof u === 'string' && SAFE_URL.test(u.trim()))
+          .slice(0, HERO_SLIDES_MAX)
+      : [],
     heroImageAlt: str(stored.heroImageAlt, d.heroImageAlt),
     // Keterangan foto boleh dikosongkan dengan sengaja.
     heroCaption: typeof stored.heroCaption === 'string' ? stored.heroCaption : d.heroCaption,
@@ -103,7 +125,13 @@ export function validateHomepageContent(c: Omit<HomepageContent, 'updatedAt'>): 
   if (c.heroImage && !/^(https?:\/\/|\/)/.test(c.heroImage)) {
     return 'URL foto utama harus diawali https://, http://, atau /.';
   }
-  if (c.heroImage.length > 1000) return 'URL foto utama terlalu panjang.';
+  if (c.heroImage.length > HERO_IMAGE_URL_MAX) return 'URL foto utama terlalu panjang.';
+  const slides = c.heroSlides ?? [];
+  if (slides.length > HERO_SLIDES_MAX) return `Foto slideshow tambahan maksimal ${HERO_SLIDES_MAX}.`;
+  for (let i = 0; i < slides.length; i++) {
+    if (!SAFE_URL.test(slides[i])) return `URL foto slideshow ${i + 2} harus diawali https://, http://, atau /.`;
+    if (slides[i].length > HERO_IMAGE_URL_MAX) return `URL foto slideshow ${i + 2} terlalu panjang.`;
+  }
   if (c.values.length !== 4) return 'Nilai organisasi harus berjumlah 4.';
   return (
     check('Deskripsi utama', c.heroDescription, L.heroDescription) ||
