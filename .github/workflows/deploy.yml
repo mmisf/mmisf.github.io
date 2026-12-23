@@ -1,0 +1,129 @@
+# Build & tayangkan dua situs dari satu kode setiap ada push ke branch main:
+#   1. Situs publik  → GitHub Pages repo ini (mmisf.my.id), TANPA panel admin.
+#   2. Panel admin   → repo mmisf/panel, branch gh-pages (admin.mmisf.my.id).
+#
+# Panel admin hanya dikirim bila secret ADMIN_DEPLOY_KEY sudah diisi. Selama secret itu
+# belum ada, situs publik tetap memuat panel admin di /admin (agar akses tidak hilang
+# sebelum admin.mmisf.my.id siap). Langkah setup ada di README.md.
+name: Deploy ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  ADMIN_REPO: mmisf/panel
+  ADMIN_DOMAIN: admin.mmisf.my.id
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test
+        run: npm test
+
+  public:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Build situs publik
+        run: npm run build
+        env:
+          # 'public' = tanpa panel admin. Selama panel admin terpisah belum disiapkan
+          # (secret belum ada), pakai 'all' agar /admin tetap bisa dibuka.
+          VITE_APP_MODE: ${{ secrets.ADMIN_DEPLOY_KEY != '' && 'public' || 'all' }}
+
+      # Website memakai React Router (BrowserRouter). GitHub Pages tidak punya rewrite,
+      # jadi 404.html diisi salinan index.html agar refresh di /artikel dll. tidak 404.
+      - name: Fallback halaman untuk React Router
+        run: cp dist/index.html dist/404.html
+
+      - name: Konfigurasi Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload hasil build
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./dist
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  admin:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      ADMIN_DEPLOY_KEY: ${{ secrets.ADMIN_DEPLOY_KEY }}
+    steps:
+      - name: Lewati bila panel admin belum disiapkan
+        if: env.ADMIN_DEPLOY_KEY == ''
+        run: echo "::notice::Secret ADMIN_DEPLOY_KEY belum diisi — panel admin masih ikut di situs publik (/admin). Lihat README bagian 'Panel admin terpisah'."
+
+      - uses: actions/checkout@v7
+        if: env.ADMIN_DEPLOY_KEY != ''
+      - uses: actions/setup-node@v7
+        if: env.ADMIN_DEPLOY_KEY != ''
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: env.ADMIN_DEPLOY_KEY != ''
+
+      - name: Build panel admin
+        if: env.ADMIN_DEPLOY_KEY != ''
+        run: npm run build
+        env:
+          VITE_APP_MODE: admin
+
+      - name: Siapkan file GitHub Pages
+        if: env.ADMIN_DEPLOY_KEY != ''
+        run: |
+          cp dist/index.html dist/404.html
+          echo "$ADMIN_DOMAIN" > dist/CNAME
+          touch dist/.nojekyll
+          # Panel admin tidak perlu muncul di mesin pencari.
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          sed -i 's#<head>#<head>\n    <meta name="robots" content="noindex, nofollow" />#' dist/index.html dist/404.html
+
+      - name: Kirim ke repo panel admin (branch gh-pages)
+        if: env.ADMIN_DEPLOY_KEY != ''
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$ADMIN_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
+          cd dist
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Deploy panel admin dari ${GITHUB_SHA::7}"
+          git push --force "git@github.com:${ADMIN_REPO}.git" gh-pages
+          rm -f ~/.ssh/id_ed25519
