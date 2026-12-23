@@ -11,7 +11,7 @@ import { PreviewDataNotice } from '@/src/components/common/StateViews';
 import { SITE_CONFIG } from '@/src/config/site';
 import { useDataStore } from '@/src/hooks/useDataStore';
 import { usePageContent, useSiteIdentity } from '@/src/hooks/useSiteContent';
-import { isValidEmail } from '@/src/utils/format';
+import { instagramProfile, isValidEmail } from '@/src/utils/format';
 
 export function ContactPage() {
   const pc = usePageContent('contact');
@@ -24,6 +24,7 @@ export function ContactPage() {
   const addressText = settings?.address || contactPlaceholders.address;
   const whatsappText = settings?.whatsapp || contactPlaceholders.whatsappLabel;
   const instagramText = settings?.instagram || contactPlaceholders.instagramHandle;
+  const ig = instagramProfile(settings?.instagram);
   const emailText = settings?.email || contactPlaceholders.email;
   const officeHoursText = settings?.officeHours || contactPlaceholders.officeHours;
 
@@ -122,7 +123,18 @@ export function ContactPage() {
                   <IconBrandInstagramFilled size={19} className="text-[#174D38] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-[#292D29]">Instagram</p>
-                    <p className="text-[#5A5F5A]">{instagramText}</p>
+                    {ig ? (
+                      <a
+                        href={ig.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="editorial-link text-[#174D38] font-medium"
+                      >
+                        {ig.label}
+                      </a>
+                    ) : (
+                      <p className="text-[#5A5F5A]">{instagramText}</p>
+                    )}
                   </div>
                 </div>
 

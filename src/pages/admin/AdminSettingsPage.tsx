@@ -7,7 +7,7 @@ import {
 } from '@tabler/icons-react';
 import { LoadingState, PreviewDataNotice } from '@/src/components/common/StateViews';
 import { useDataStore } from '@/src/hooks/useDataStore';
-import { formatDateTimeID } from '@/src/utils/format';
+import { formatDateTimeID, instagramProfile } from '@/src/utils/format';
 
 export function AdminSettingsPage() {
   const { settings, dataSource, loading, updateSettings } = useDataStore();
@@ -223,8 +223,19 @@ export function AdminSettingsPage() {
                 id="st-ig"
                 value={instagram}
                 onChange={(e) => setInstagram(e.target.value)}
+                placeholder="@mmisf atau https://www.instagram.com/mmisf"
                 className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] border border-[#E0D8C8] rounded-lg focus:border-[#174D38]"
               />
+              <p className="mt-1 text-[11px] text-[#565B56]">
+                {instagram.trim() && instagramProfile(instagram) ? (
+                  <>
+                    Akan ditautkan ke{' '}
+                    <span className="font-medium text-[#174D38]">{instagramProfile(instagram)!.href}</span>
+                  </>
+                ) : (
+                  'Isi nama akun (contoh: @mmisf) atau link profil, agar bisa diklik di footer dan halaman Kontak.'
+                )}
+              </p>
             </div>
           </div>
         </section>

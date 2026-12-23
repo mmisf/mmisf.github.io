@@ -9,6 +9,7 @@ import { SiteLogo } from '@/src/components/common/SiteLogo';
 import { SITE_CONFIG } from '@/src/config/site';
 import { usePageContent, useSiteIdentity } from '@/src/hooks/useSiteContent';
 import { useDataStore } from '@/src/hooks/useDataStore';
+import { instagramProfile } from '@/src/utils/format';
 
 export function Footer() {
   const { settings } = useDataStore();
@@ -19,6 +20,7 @@ export function Footer() {
   const emailText = settings?.email || contactPlaceholders.email;
   const waText = settings?.whatsapp || contactPlaceholders.whatsappLabel;
   const igText = settings?.instagram || contactPlaceholders.instagramHandle;
+  const ig = instagramProfile(settings?.instagram);
 
   return (
     <footer className="bg-[#103629] text-[#F5F1E8] border-t border-[#D5B778]/35">
@@ -109,7 +111,19 @@ export function Footer() {
               </li>
               <li className="flex items-start gap-2.5">
                 <IconBrandInstagramFilled size={16} className="text-[#D5B778] shrink-0 mt-0.5" />
-                <span>{igText}</span>
+                {ig ? (
+                  <a
+                    href={ig.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="editorial-link text-[#F5F1E8] hover:text-white transition-colors"
+                    aria-label={`Instagram ${ig.label} (buka di tab baru)`}
+                  >
+                    {ig.label}
+                  </a>
+                ) : (
+                  <span>{igText}</span>
+                )}
               </li>
             </ul>
           </div>

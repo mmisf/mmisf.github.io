@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { IconCalendarFilled, IconCircleArrowLeftFilled, IconUserFilled } from '@tabler/icons-react';
 import { ArticleCard } from '@/src/components/cards/ArticleCard';
 import { ImageWithFallback } from '@/src/components/common/ImageWithFallback';
+import { ShareButtons } from '@/src/components/common/ShareButtons';
 import { EmptyState, LoadingState, PreviewDataNotice } from '@/src/components/common/StateViews';
 import { useDataStore } from '@/src/hooks/useDataStore';
 import { formatDateID } from '@/src/utils/format';
@@ -25,6 +26,9 @@ export function ArticleDetailPage() {
       </div>
     );
   }
+
+  const shareUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}/artikel/${article.slug}` : `/artikel/${article.slug}`;
 
   const related = articles
     .filter((a) => a.status === 'published' && a.id !== article.id)
@@ -60,6 +64,7 @@ export function ArticleDetailPage() {
             {article.title}
           </h1>
           <p className="text-base sm:text-lg text-[#5A5F5A] leading-relaxed">{article.excerpt}</p>
+          <ShareButtons url={shareUrl} title={article.title} text={article.excerpt} className="pt-2" />
         </header>
 
         <figure className="mt-8">
@@ -84,6 +89,11 @@ export function ArticleDetailPage() {
           {article.content.split('\n\n').map((para, idx) => (
             <p key={idx}>{para}</p>
           ))}
+        </div>
+
+        <div className="mt-12 max-w-prose mx-auto pt-6 border-t border-[#E2DACB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <p className="text-sm font-semibold text-[#103629]">Bermanfaat? Bagikan artikel ini.</p>
+          <ShareButtons url={shareUrl} title={article.title} text={article.excerpt} label="" />
         </div>
       </div>
 

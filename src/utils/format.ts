@@ -107,3 +107,20 @@ export function imageCandidates(url: string | null | undefined): string[] {
   const m = primary.match(/^https:\/\/lh3\.googleusercontent\.com\/d\/([A-Za-z0-9_-]+)/);
   return m ? [primary, `https://drive.google.com/thumbnail?id=${m[1]}&sz=w2000`] : [primary];
 }
+
+/**
+ * Mengubah isian Instagram di Pengaturan ("@akun", "akun", "instagram.com/akun",
+ * atau link profil lengkap) menjadi link profil + label "@akun".
+ * Mengembalikan null bila isian bukan nama akun yang valid (mis. teks placeholder).
+ */
+export function instagramProfile(raw: string | null | undefined): { href: string; label: string } | null {
+  const value = (raw ?? '').trim();
+  if (!value) return null;
+  const fromUrl = value.match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:instagram\.com|instagr\.am)\/([A-Za-z0-9._]{1,30})\/?(?:[?#].*)?$/i);
+  const fromHandle = value.match(/^@?([A-Za-z0-9._]{1,30})$/);
+  const username = (fromUrl ?? fromHandle)?.[1];
+  if (!username || /^(p|reel|reels|explore|stories|accounts)$/i.test(username) || /^\.|\.$|\.\./.test(username)) {
+    return null;
+  }
+  return { href: `https://www.instagram.com/${username}/`, label: `@${username}` };
+}
