@@ -5,6 +5,7 @@ import {
   IconArticleFilled,
   IconBellFilled,
   IconCalendarEventFilled,
+  IconCashBanknoteFilled,
   IconChevronDownFilled,
   IconCircleXFilled,
   IconClipboardCheckFilled,
@@ -34,12 +35,15 @@ const ALL_STAFF: UserRole[] = [
   'editor',
   'event_manager',
   'organization_manager',
+  'bendahara',
 ];
 const SUPER_ADMIN_ONLY: UserRole[] = ['super_admin'];
 const ADMIN_ROLES: UserRole[] = ['super_admin', 'administrator'];
 const EDITOR_ROLES: UserRole[] = ['super_admin', 'administrator', 'editor'];
 const EVENT_ROLES: UserRole[] = ['super_admin', 'administrator', 'event_manager'];
 const ORG_ROLES: UserRole[] = ['super_admin', 'administrator', 'organization_manager'];
+// Bendahara mencatat; Super Admin & Administrator hanya melihat (termasuk nota).
+const FINANCE_ROLES: UserRole[] = ['bendahara', 'super_admin', 'administrator'];
 
 const ADMIN_NAV = [
   { to: '/admin', label: 'Ringkasan', icon: IconLayoutDashboardFilled, end: true, roles: ALL_STAFF },
@@ -48,6 +52,7 @@ const ADMIN_NAV = [
   { to: '/admin/pendaftaran', label: 'Pendaftaran', icon: IconClipboardCheckFilled, roles: EVENT_ROLES },
   { to: '/admin/galeri', label: 'Galeri & Album', icon: IconPhotoFilled, roles: EDITOR_ROLES },
   { to: '/admin/kepengurusan', label: 'Kepengurusan', icon: IconUserFilled, roles: ORG_ROLES },
+  { to: '/admin/keuangan', label: 'Keuangan', icon: IconCashBanknoteFilled, roles: FINANCE_ROLES },
   { to: '/admin/keanggotaan', label: 'Minat Anggota', icon: IconUserSquareRoundedFilled, roles: ADMIN_ROLES },
   { to: '/admin/pengumuman', label: 'Pengumuman', icon: IconBellFilled, roles: ADMIN_ROLES },
   { to: '/admin/pengguna', label: 'Pengguna & Peran', icon: IconShieldFilled, roles: ADMIN_ROLES },
@@ -62,6 +67,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin/pendaftaran': 'Manajemen Pendaftaran Kegiatan',
   '/admin/galeri': 'Manajemen Galeri & Album',
   '/admin/kepengurusan': 'Manajemen Struktur Kepengurusan',
+  '/admin/keuangan': 'Keuangan: Kas Umum & Kas Event',
   '/admin/keanggotaan': 'Tinjauan Minat Keanggotaan',
   '/admin/pengumuman': 'Manajemen Pengumuman',
   '/admin/pengguna': 'Pengguna & Hak Akses (RBAC)',

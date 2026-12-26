@@ -18,7 +18,7 @@ export function PublicLayout() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F1E8] text-[#292D29]">
+    <div className="min-h-screen flex flex-col bg-[#F5F1E8] print:bg-white text-[#292D29]">
       <Navbar />
       <main className="flex-1">
         <Outlet />

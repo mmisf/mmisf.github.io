@@ -194,6 +194,13 @@ describe('Apps Script: hak per folder (sama dengan storage.rules)', () => {
     world.profile = { role: 'administrator', status: 'active' };
     expect(upload('homepage', JPEG).ok).toBe(true);
   });
+  it('bendahara hanya boleh mengunggah nota ke folder finance; editor tidak ke finance', () => {
+    expect(upload('finance', JPEG).code).toBe('forbidden'); // editor
+    world.profile = { role: 'bendahara', status: 'active' };
+    expect(upload('finance', JPEG).ok).toBe(true);
+    expect(upload('gallery', JPEG).code).toBe('forbidden');
+    expect(upload('homepage', JPEG).code).toBe('forbidden');
+  });
   it('folder di luar daftar ditolak', () => {
     world.profile = { role: 'super_admin', status: 'active' };
     expect(upload('../rahasia', JPEG).code).toBe('bad_request');

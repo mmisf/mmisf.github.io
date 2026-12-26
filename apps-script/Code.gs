@@ -26,8 +26,8 @@ var CONFIG = {
   // Harus sama dengan DRIVE_MAX_UPLOAD_MB di src/config/media.ts.
   MAX_BYTES: 35 * 1024 * 1024,
   ALLOWED_MIME: ['image/jpeg', 'image/png', 'image/webp'],
-  FOLDERS: ['articles', 'events', 'gallery', 'albums', 'members', 'homepage'],
-  ROLES: ['super_admin', 'administrator', 'editor', 'event_manager', 'organization_manager'],
+  FOLDERS: ['articles', 'events', 'gallery', 'albums', 'members', 'homepage', 'finance'],
+  ROLES: ['super_admin', 'administrator', 'editor', 'event_manager', 'organization_manager', 'bendahara'],
 };
 
 /** Jalankan SEKALI dari editor Apps Script untuk memberi izin & membuat folder Drive. */
@@ -124,6 +124,8 @@ function canManageFolder_(role, folder) {
   if (role === 'editor') return ['articles', 'gallery', 'albums'].indexOf(folder) !== -1;
   if (role === 'event_manager') return folder === 'events';
   if (role === 'organization_manager') return folder === 'members';
+  // Nota/kuitansi keuangan hanya diunggah bendahara.
+  if (role === 'bendahara') return folder === 'finance';
   return false;
 }
 

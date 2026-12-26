@@ -33,7 +33,8 @@ service firebase.storage {
       return isAdmin()
         || (folder in ['articles', 'gallery', 'albums'] && userRole() == 'editor')
         || (folder == 'events' && userRole() == 'event_manager')
-        || (folder == 'members' && userRole() == 'organization_manager');
+        || (folder == 'members' && userRole() == 'organization_manager')
+        || (folder == 'finance' && userRole() == 'bendahara');
     }
 
     function isPublicFolder(folder) {

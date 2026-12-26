@@ -55,6 +55,8 @@ beforeEach(async () => {
     await setDoc(doc(db, 'users/SuperA'), profile('SuperA', 'super_admin', 'active'));
     await setDoc(doc(db, 'users/AdminB'), profile('AdminB', 'administrator', 'active'));
     await setDoc(doc(db, 'users/EditorC'), profile('EditorC', 'editor', 'active'));
+    await setDoc(doc(db, 'users/KasirD'), profile('KasirD', 'bendahara', 'active'));
+    await setDoc(doc(db, 'users/KasirOff'), profile('KasirOff', 'bendahara', 'inactive'));
     await setDoc(doc(db, 'users/AdminOff'), profile('AdminOff', 'administrator', 'inactive'));
     // Profil lama tanpa uid/status harus tetap berfungsi.
     const { uid: _u, ...legacy } = profile('LegacyAdm', 'administrator');
@@ -222,3 +224,66 @@ describe('siteContent/branding & navigation', () => {
   });
 });
 
+
+
+describe('Keuangan', () => {
+  const tx = (over: Record<string, unknown> = {}) => ({
+    date: '2026-03-09',
+    type: 'expense',
+    fund: 'event',
+    eventName: 'Pesantren Kilat',
+    category: 'Konsumsi',
+    amount: 125000,
+    description: 'Snack peserta',
+    net: -125000,
+    netUmum: 0,
+    netEvent: -125000,
+    createdBy: 'KasirD',
+    createdAt: NOW,
+    updatedBy: 'KasirD',
+    updatedAt: NOW,
+    ...over,
+  });
+
+  it('publik (tamu) boleh membaca transaksi, tidak boleh menulis', async () => {
+    const guest = env.unauthenticatedContext().firestore();
+    await assertSucceeds(getDocs(collection(guest, 'financeTransactions')));
+    await assertFails(setDoc(doc(guest, 'financeTransactions/t1'), tx()));
+  });
+  it('hanya Bendahara aktif yang boleh mencatat; Super Admin/Administrator/Editor tidak', async () => {
+    await assertSucceeds(setDoc(doc(as('KasirD'), 'financeTransactions/t1'), tx()));
+    for (const uid of ['SuperA', 'AdminB', 'EditorC', 'KasirOff']) {
+      await assertFails(setDoc(doc(as(uid), 'financeTransactions/t2'), tx({ createdBy: uid, updatedBy: uid })));
+    }
+  });
+  it('nilai turunan harus konsisten & jumlah > 0', async () => {
+    const db = as('KasirD');
+    await assertFails(setDoc(doc(db, 'financeTransactions/a'), tx({ net: 125000 })));
+    await assertFails(setDoc(doc(db, 'financeTransactions/b'), tx({ netUmum: -125000, netEvent: 0 })));
+    await assertFails(setDoc(doc(db, 'financeTransactions/c'), tx({ amount: 0, net: 0, netEvent: 0 })));
+    await assertFails(setDoc(doc(db, 'financeTransactions/d'), tx({ amount: 1.5 })));
+    await assertFails(setDoc(doc(db, 'financeTransactions/e'), tx({ eventName: '' })));
+    await assertFails(setDoc(doc(db, 'financeTransactions/f'), tx({ date: '09-03-2026' })));
+    await assertFails(setDoc(doc(db, 'financeTransactions/g'), tx({ createdBy: 'SuperA' })));
+    await assertFails(setDoc(doc(db, 'financeTransactions/h'), tx({ receiptUrl: 'https://x' })));
+    const { eventName: _e, ...umum } = tx({ type: 'income', fund: 'umum', net: 125000, netUmum: 125000, netEvent: 0 });
+    await assertSucceeds(setDoc(doc(db, 'financeTransactions/i'), umum));
+  });
+  it('ubah: pembuat & waktu dibuat tidak boleh berubah; hapus hanya Bendahara', async () => {
+    const db = as('KasirD');
+    await assertSucceeds(setDoc(doc(db, 'financeTransactions/t1'), tx()));
+    await assertSucceeds(setDoc(doc(db, 'financeTransactions/t1'), tx({ amount: 150000, net: -150000, netEvent: -150000 })));
+    await assertFails(setDoc(doc(db, 'financeTransactions/t1'), tx({ createdAt: '2025-01-01T00:00:00.000Z' })));
+    await assertFails(deleteDoc(doc(as('SuperA'), 'financeTransactions/t1')));
+    await assertSucceeds(deleteDoc(doc(db, 'financeTransactions/t1')));
+  });
+  it('nota privat: dibaca Bendahara/Super Admin/Administrator, tidak oleh tamu/editor', async () => {
+    const receipt = { url: 'https://lh3.googleusercontent.com/d/abcdef1234', updatedBy: 'KasirD', updatedAt: NOW };
+    await assertSucceeds(setDoc(doc(as('KasirD'), 'financeReceipts/t1'), receipt));
+    await assertFails(setDoc(doc(as('SuperA'), 'financeReceipts/t1'), { ...receipt, updatedBy: 'SuperA' }));
+    await assertSucceeds(getDoc(doc(as('SuperA'), 'financeReceipts/t1')));
+    await assertSucceeds(getDoc(doc(as('AdminB'), 'financeReceipts/t1')));
+    await assertFails(getDoc(doc(as('EditorC'), 'financeReceipts/t1')));
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'financeReceipts/t1')));
+  });
+});

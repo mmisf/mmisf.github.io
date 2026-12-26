@@ -40,6 +40,7 @@ const PERMISSIONS: { module: string; roles: Record<UserRole, string> }[] = [
       editor: 'Penuh',
       event_manager: 'Baca (terbit)',
       organization_manager: 'Baca (terbit)',
+      bendahara: 'Baca (terbit)',
     },
   },
   {
@@ -50,6 +51,7 @@ const PERMISSIONS: { module: string; roles: Record<UserRole, string> }[] = [
       editor: 'Baca (terbit)',
       event_manager: 'Penuh',
       organization_manager: 'Baca (terbit)',
+      bendahara: 'Baca (terbit)',
     },
   },
   {
@@ -60,6 +62,7 @@ const PERMISSIONS: { module: string; roles: Record<UserRole, string> }[] = [
       editor: 'Tidak ada',
       event_manager: 'Penuh',
       organization_manager: 'Tidak ada',
+      bendahara: 'Tidak ada',
     },
   },
   {
@@ -70,6 +73,7 @@ const PERMISSIONS: { module: string; roles: Record<UserRole, string> }[] = [
       editor: 'Penuh',
       event_manager: 'Baca',
       organization_manager: 'Baca',
+      bendahara: 'Baca',
     },
   },
   {
@@ -80,6 +84,7 @@ const PERMISSIONS: { module: string; roles: Record<UserRole, string> }[] = [
       editor: 'Baca',
       event_manager: 'Baca',
       organization_manager: 'Penuh',
+      bendahara: 'Baca',
     },
   },
   {
@@ -90,6 +95,7 @@ const PERMISSIONS: { module: string; roles: Record<UserRole, string> }[] = [
       editor: 'Baca (terbit)',
       event_manager: 'Baca (terbit)',
       organization_manager: 'Baca (terbit)',
+      bendahara: 'Baca (terbit)',
     },
   },
   {
@@ -100,6 +106,7 @@ const PERMISSIONS: { module: string; roles: Record<UserRole, string> }[] = [
       editor: 'Tidak ada',
       event_manager: 'Tidak ada',
       organization_manager: 'Tidak ada',
+      bendahara: 'Tidak ada',
     },
   },
   {
@@ -110,6 +117,7 @@ const PERMISSIONS: { module: string; roles: Record<UserRole, string> }[] = [
       editor: 'Baca',
       event_manager: 'Baca',
       organization_manager: 'Baca',
+      bendahara: 'Baca',
     },
   },
   {
@@ -120,6 +128,18 @@ const PERMISSIONS: { module: string; roles: Record<UserRole, string> }[] = [
       editor: 'Profil sendiri',
       event_manager: 'Profil sendiri',
       organization_manager: 'Profil sendiri',
+      bendahara: 'Profil sendiri',
+    },
+  },
+  {
+    module: 'Keuangan (Kas Umum & Event)',
+    roles: {
+      super_admin: 'Baca + nota',
+      administrator: 'Baca + nota',
+      editor: 'Baca (publik)',
+      event_manager: 'Baca (publik)',
+      organization_manager: 'Baca (publik)',
+      bendahara: 'Penuh',
     },
   },
   {
@@ -130,6 +150,7 @@ const PERMISSIONS: { module: string; roles: Record<UserRole, string> }[] = [
       editor: 'Catat saja',
       event_manager: 'Catat saja',
       organization_manager: 'Catat saja',
+      bendahara: 'Catat saja',
     },
   },
 ];

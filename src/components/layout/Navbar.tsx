@@ -12,6 +12,7 @@ export function Navbar() {
     { to: '/kegiatan', label: nav.navEvents },
     { to: '/artikel', label: nav.navArticles },
     { to: '/galeri', label: nav.navGallery },
+    { to: '/keuangan', label: nav.navFinance },
   ];
   const MOBILE_EXTRA_NAV = [
     { to: '/kepengurusan', label: nav.navOrganization },
@@ -28,7 +29,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-colors duration-200 border-b ${
+      className={`print:hidden sticky top-0 z-40 transition-colors duration-200 border-b ${
         scrolled
           ? 'bg-[#FAF8F3]/98 backdrop-blur-md border-[#CEC4AF]/80 shadow-[0_6px_24px_-18px_rgba(16,54,41,0.2)]'
           : 'bg-[#F5F1E8]/95 backdrop-blur-sm border-[#E0D8C8]'
@@ -44,10 +45,10 @@ export function Navbar() {
           <SiteLogo size={40} withName />
         </Link>
 
-        {/* Zone 2: 5 concise single-line text nav links */}
+        {/* Zone 2: menu utama satu baris */}
         <nav
           aria-label="Navigasi utama"
-          className="hidden md:flex items-center gap-8 text-[14px] font-medium"
+          className="hidden md:flex items-center gap-5 lg:gap-8 text-[14px] font-medium"
         >
           {PRIMARY_NAV.map((item) => (
             <NavLink

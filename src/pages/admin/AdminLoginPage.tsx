@@ -29,6 +29,7 @@ const ROLE_OPTIONS: { role: UserRole; desc: string }[] = [
   { role: 'editor', desc: 'Fokus penulisan, penyuntingan, dan arsip artikel.' },
   { role: 'event_manager', desc: 'Mengelola jadwal kegiatan dan daftar peserta.' },
   { role: 'organization_manager', desc: 'Mengelola periode, divisi, dan profil pengurus.' },
+  { role: 'bendahara', desc: 'Mencatat pemasukan & pengeluaran kas serta laporan keuangan.' },
 ];
 
 type AuthViewMode = 'login' | 'reset';

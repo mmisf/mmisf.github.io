@@ -711,6 +711,13 @@
               "default": "Galeri"
             },
             {
+              "key": "navFinance",
+              "label": "Laporan Keuangan",
+              "type": "text",
+              "max": 40,
+              "default": "Keuangan"
+            },
+            {
               "key": "navOrganization",
               "label": "Kepengurusan (menu HP)",
               "type": "text",

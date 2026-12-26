@@ -189,3 +189,18 @@ npm run test:rules    # test firestore.rules di Firebase Emulator (butuh Java 21
 
 - `firebase-applet-config.json` berisi konfigurasi web Firebase. Nilai ini memang bersifat publik (ikut terkirim ke browser setiap pengunjung), jadi aman berada di repo. Yang melindungi data adalah `firestore.rules` dan `storage.rules`.
 - Jangan pernah meng-commit file `.env`, file service account (`*-firebase-adminsdk-*.json`), atau kunci privat apa pun. File `.env*` sudah diabaikan lewat `.gitignore`.
+
+## Laporan Keuangan (Kas Umum & Kas Event)
+
+- **Publik:** `/keuangan` — saldo, arus kas per bulan, kategori, rekap per kegiatan, rincian transaksi
+  dengan saldo berjalan, tombol **Cetak / Simpan PDF** dan **Unduh Excel (CSV)**. Tautan ada di footer.
+- **Admin:** `/admin/keuangan` — hanya peran **Bendahara** yang dapat mencatat, mengubah, dan menghapus.
+  Super Admin & Administrator dapat melihat (termasuk foto nota). Setiap perubahan tercatat di log audit.
+- **Data:** koleksi `financeTransactions` (baca publik) dan `financeReceipts` (nota, privat).
+  Kolom `net`/`netUmum`/`netEvent` dipakai untuk menjumlah saldo awal di server (agregasi), sehingga
+  hemat kuota baca dan tidak butuh indeks gabungan.
+- **Setelah memperbarui kode:**
+  1. `npx firebase-tools deploy --only firestore --project mmisf-4c4e5` (aturan baru).
+  2. Salin ulang `apps-script/Code.gs` ke editor Apps Script → **Deploy → Manage deployments → Edit →
+     Version: New version → Deploy** (peran `bendahara` + folder `finance` untuk nota).
+  3. Super Admin memberi peran **Bendahara** ke akun bendahara di menu Pengguna & Peran.

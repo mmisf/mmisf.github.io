@@ -128,6 +128,8 @@ export const FIRESTORE_COLLECTIONS = {
   contactMessages: 'contactMessages',
   programs: 'programs',
   settings: 'settings',
+  financeTransactions: 'financeTransactions',
+  financeReceipts: 'financeReceipts',
 } as const;
 
 export type FirestoreCollectionKey = keyof typeof FIRESTORE_COLLECTIONS;
@@ -142,6 +144,7 @@ export const STORAGE_PATHS = {
   albums: 'albums',
   members: 'members',
   homepage: 'homepage',
+  finance: 'finance',
 } as const;
 
 export function getFirebaseStatusSummary(): {

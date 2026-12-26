@@ -21,7 +21,11 @@ import { GalleryPage } from '@/src/pages/public/GalleryPage';
 import { OrganizationPage } from '@/src/pages/public/OrganizationPage';
 import { JoinPage } from '@/src/pages/public/JoinPage';
 import { ContactPage } from '@/src/pages/public/ContactPage';
+import { FinanceReportPage } from '@/src/pages/public/FinanceReportPage';
 
+const AdminFinancePage = /* @__PURE__ */ lazy(() =>
+  import('@/src/pages/admin/AdminFinancePage').then((m) => ({ default: m.AdminFinancePage }))
+);
 const AdminLoginPage = /* @__PURE__ */ lazy(() =>
   import('@/src/pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
 );
@@ -122,6 +126,7 @@ export default function App() {
                   <Route path="/kepengurusan" element={<OrganizationPage />} />
                   <Route path="/bergabung" element={<JoinPage />} />
                   <Route path="/kontak" element={<ContactPage />} />
+                  <Route path="/keuangan" element={<FinanceReportPage />} />
                 </Route>
                 )}
 
@@ -138,6 +143,7 @@ export default function App() {
                   <Route path="pendaftaran" element={<AdminRegistrationsPage />} />
                   <Route path="galeri" element={<AdminGalleryPage />} />
                   <Route path="kepengurusan" element={<AdminOrganizationPage />} />
+                  <Route path="keuangan" element={<AdminFinancePage />} />
                   <Route path="keanggotaan" element={<AdminMembershipsPage />} />
                   <Route path="pengumuman" element={<AdminAnnouncementsPage />} />
                   <Route path="pengguna" element={<AdminUsersPage />} />

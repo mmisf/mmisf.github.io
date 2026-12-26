@@ -3,7 +3,8 @@ export type UserRole =
   | 'administrator'
   | 'editor'
   | 'event_manager'
-  | 'organization_manager';
+  | 'organization_manager'
+  | 'bendahara';
 
 export const USER_ROLE_LABELS: Record<UserRole, string> = {
   super_admin: 'Super Admin',
@@ -11,6 +12,7 @@ export const USER_ROLE_LABELS: Record<UserRole, string> = {
   editor: 'Editor',
   event_manager: 'Event Manager',
   organization_manager: 'Organization Manager',
+  bendahara: 'Bendahara',
 };
 
 export const USER_ROLES: readonly UserRole[] = [
@@ -19,6 +21,7 @@ export const USER_ROLES: readonly UserRole[] = [
   'editor',
   'event_manager',
   'organization_manager',
+  'bendahara',
 ] as const;
 
 export function isUserRole(value: unknown): value is UserRole {
@@ -312,4 +315,48 @@ export interface AuditLogEntry {
   resourceId: string;
   summary: string;
   createdAt: string;
+}
+
+// -----------------------------------------------------------------------------
+// Keuangan
+// -----------------------------------------------------------------------------
+
+export type FinanceType = 'income' | 'expense';
+/** Kas Umum = operasional organisasi; Kas Event = dana per kegiatan. */
+export type FinanceFund = 'umum' | 'event';
+
+export interface FinanceTransaction {
+  id: string;
+  /** Tanggal transaksi, format YYYY-MM-DD. */
+  date: string;
+  type: FinanceType;
+  fund: FinanceFund;
+  /** Nama kegiatan (wajib bila fund = 'event'). */
+  eventName?: string;
+  /** ID dokumen kegiatan bila dipilih dari daftar Kegiatan. */
+  eventId?: string;
+  category: string;
+  /** Rupiah bulat, selalu > 0. */
+  amount: number;
+  description: string;
+  /** Nilai bertanda (+ pemasukan, − pengeluaran) untuk penjumlahan saldo di server. */
+  net: number;
+  netUmum: number;
+  netEvent: number;
+  createdBy: string;
+  createdAt: string;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+/** Isian formulir transaksi (tanpa kolom turunan & metadata). */
+export interface FinanceTransactionInput {
+  date: string;
+  type: FinanceType;
+  fund: FinanceFund;
+  eventName?: string;
+  eventId?: string;
+  category: string;
+  amount: number;
+  description: string;
 }

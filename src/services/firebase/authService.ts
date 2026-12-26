@@ -29,6 +29,7 @@ const VALID_ROLES = new Set<UserRole>([
   'editor',
   'event_manager',
   'organization_manager',
+  'bendahara',
 ]);
 
 /**
